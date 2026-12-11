@@ -35,8 +35,8 @@ export default function PeriodChart({ data }: { data: PeriodBucket[] }) {
           contentStyle={{ background: '#171c22', border: '1px solid #303741', borderRadius: 10, color: '#edf0f2' }}
           formatter={(value) => formatCurrency(Number(value))}
         />
-        <Bar dataKey="deposits" name="Gestort" fill="#ee7d67" radius={[4, 4, 0, 0]} maxBarSize={24} />
-        <Bar dataKey="withdrawals" name="Uitbetaald" fill="#58c79c" radius={[4, 4, 0, 0]} maxBarSize={24} />
+        <Bar dataKey="withdrawals" name="Ontvangen" fill="#58c79c" radius={[4, 4, 0, 0]} maxBarSize={24} />
+        <Bar dataKey="deposits" name="Uitgegeven" fill="#ee7d67" radius={[4, 4, 0, 0]} maxBarSize={24} />
       </BarChart>
     </ResponsiveContainer>
   )

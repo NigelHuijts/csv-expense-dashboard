@@ -4,11 +4,22 @@ import CsvMappingDialog from './components/CsvMappingDialog'
 import Dashboard from './components/Dashboard'
 import PeriodFilter from './components/PeriodFilter'
 import SettingsPanel from './components/SettingsPanel'
+import TestDataPicker from './components/TestDataPicker'
 import TransactionsPanel from './components/TransactionsPanel'
 import { filterTransactionsByPeriod } from './domain/period'
+import { loadTestCsv } from './domain/testCsvData'
 import type { PeriodSelection } from './domain/period'
 import useBankData from './useBankData'
 import './App.css'
+import './styles/controls.css'
+import './components/PeriodFilter.css'
+import './components/Dashboard.css'
+import './components/TransactionsPanel.css'
+import './components/SettingsPanel.css'
+import './components/KeywordsPanel.css'
+import './components/TestDataPicker.css'
+import './components/CsvMappingDialog.css'
+import './styles/responsive.css'
 
 function App() {
   const bank = useBankData()
@@ -47,6 +58,19 @@ function App() {
     if (csvInput.current) csvInput.current.value = ''
   }
 
+  function confirmSampleDataReplacement() {
+    if (bank.data.transactions.length === 0) return true
+    return window.confirm('De gekozen voorbeelddata vervangt alle huidige transacties. Doorgaan?')
+  }
+
+  function loadDemoData() {
+    if (confirmSampleDataReplacement()) bank.loadSampleData()
+  }
+
+  function loadTestDataset(id: string) {
+    if (confirmSampleDataReplacement()) void bank.handleCsvText(loadTestCsv(id), true)
+  }
+
   return (
     <div
       className="app-shell"
@@ -76,10 +100,10 @@ function App() {
           <div>
             <div className="eyebrow"><span className="eyebrow-dot" /> PERSOONLIJK OVERZICHT</div>
             <h1>Jouw geld, <span>inzichtelijk.</span></h1>
-            <p className="page-subtitle">Houd je stortingen en uitbetalingen overzichtelijk bij.</p>
+            <p className="page-subtitle">Houd overzicht over wat je ontvangt en uitgeeft.</p>
           </div>
           <div className="upload-actions">
-            <button className="button button-quiet" onClick={bank.loadSampleData}><span aria-hidden="true">✦</span> Probeer voorbeelddata</button>
+            <TestDataPicker onLoadDemo={loadDemoData} onLoadDataset={loadTestDataset} />
             <button className="button button-primary" onClick={chooseCsv}><Upload size={16} /> CSV importeren</button>
             <input ref={csvInput} type="file" accept=".csv,text/csv" hidden onChange={(event) => receiveCsv(event.target.files?.[0])} />
           </div>
@@ -97,7 +121,10 @@ function App() {
 
         <Dashboard
           transactions={includedPeriodTransactions}
+          keywordTransactions={bank.data.transactions}
           keywords={bank.data.keywords}
+          onAddKeyword={bank.addKeyword}
+          onRemoveKeyword={bank.removeKeyword}
           totals={periodTotals}
           granularity={period.granularity}
           hasTransactionsInPeriod={periodTransactions.length > 0}
@@ -116,12 +143,9 @@ function App() {
             onUpload={chooseCsv}
           />
           <SettingsPanel
-            key={bank.data.budget}
             data={bank.data}
             currentMonthDeposited={bank.currentMonthDeposited}
             onSaveBudget={bank.saveBudget}
-            onAddKeyword={bank.addKeyword}
-            onRemoveKeyword={bank.removeKeyword}
             onClear={bank.clearAll}
           />
         </section>

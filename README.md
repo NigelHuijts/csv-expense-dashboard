@@ -19,9 +19,9 @@ Bij het starten verwijdert deze versie de twee opslagsleutels van oudere versies
 
 CSV-upload ondersteunt komma- en puntkommascheiding, Nederlandse bedragen en automatische herkenning van gangbare bankkolommen. Voor onbekende kolommen verschijnt een mapper.
 
-Een nieuwe sessie start leeg, zonder trefwoorden of maandlimiet. Met **Probeer voorbeelddata** laad je 1.000 fictieve transacties in het geheugen; de voorbeelddata bevat salarisinkomsten en een licht positief totaal. De meegeleverde test-CSV blijft lokaal en wordt niet in de app-bundle of Git opgenomen; je kunt die zelf via CSV-import verwerken.
+Een nieuwe sessie start leeg, zonder trefwoorden of maandlimiet. Via **Testdata kiezen** kun je 1.000 fictieve voorbeeldtransacties of een van de meegeleverde test-CSV's laden: een testafschrift met 1.000 transacties, een periode van 10 jaar met 120 maandtotalen, of een periode van 10 jaar met 12.000 transacties. De CSV-testbestanden bevatten uitsluitend fictieve gegevens en worden pas geladen wanneer je ze kiest. Ze worden op dezelfde manier als een eigen CSV lokaal verwerkt; de transacties blijven alleen in het geheugen van de geopende pagina. Het kiezen van testdata vervangt de huidige transacties, na bevestiging.
 
-Voor schaaltests zijn ook `test-periode-10-jaar-maandelijks.csv` (120 transacties) en `test-periode-10-jaar-transacties.csv` (12.000 transacties) lokaal gegenereerd. Beide bestanden bevatten uitsluitend fictieve gegevens en worden door Git genegeerd.
+Persoonlijke CSV-bestanden blijven standaard genegeerd door Git. Alleen de expliciet meegeleverde synthetische CSV's in `src/test-data/` zijn opgenomen in de app.
 
 Als je alle herkenningstrefwoorden verwijdert, worden transacties standaard allemaal meegenomen, behalve transacties die je handmatig hebt uitgesloten.
 

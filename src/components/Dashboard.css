@@ -1,0 +1,393 @@
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 15px;
+}
+
+.kpi-card {
+  min-height: 117px;
+  padding: 16px 17px 14px;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: #a0a6af;
+  font-size: 11px;
+}
+
+.kpi-icon {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.kpi-red {
+  color: var(--red);
+  background: rgba(230, 112, 90, .1);
+}
+
+.kpi-green {
+  color: var(--green);
+  background: rgba(88, 198, 151, .1);
+}
+
+.kpi-card > strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #edeef1;
+  font-size: 23px;
+  font-weight: 630;
+  letter-spacing: -.7px;
+}
+
+.kpi-card small {
+  color: #777f89;
+  font-size: 10px;
+}
+
+.text-green {
+  color: var(--green) !important;
+}
+
+.text-red {
+  color: var(--red) !important;
+}
+
+.provider-panel {
+  min-height: 0;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dashboard-side-stack {
+  min-height: 0;
+  max-height: min(80svh, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.chart-panel {
+  min-height: 0;
+  max-height: min(80svh, 760px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+
+.chart-legend {
+  display: flex;
+  gap: 14px;
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.chart-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.period-pagination {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  color: #9da4ae;
+  font-size: 9px;
+  white-space: nowrap;
+  background: #171c22;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+}
+
+.period-pagination button {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+
+.period-pagination button:not(:disabled):hover {
+  color: #e2d5ff;
+  background: #292532;
+  border-color: #494052;
+}
+
+.period-pagination button:disabled {
+  color: #646c76;
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.period-page-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.period-page-field input {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: #e2e5e9;
+  font: inherit;
+  text-align: center;
+  appearance: textfield;
+  background: #222830;
+  border: 1px solid #363e48;
+  border-radius: 5px;
+}
+
+.period-page-field > span:last-child {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.period-page-field input:focus {
+  outline: 1px solid #8065ad;
+  border-color: #8065ad;
+}
+
+.period-page-field input::-webkit-inner-spin-button,
+.period-page-field input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.deposit-dot {
+  background: #ee7d67;
+}
+
+.payout-dot {
+  background: #58c79c;
+}
+
+.chart-wrap {
+  width: 100%;
+  height: 190px;
+  flex: 0 0 190px;
+  margin: 18px 0 8px;
+}
+
+.chart-loading {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #858e99;
+  font-size: 10px;
+}
+
+.monthly-table {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid #292f37;
+  scrollbar-color: #484451 var(--surface);
+  scrollbar-width: thin;
+}
+
+.monthly-table::-webkit-scrollbar {
+  width: 8px;
+}
+
+.monthly-table::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+.monthly-table::-webkit-scrollbar-thumb {
+  background: #484451;
+  border: 2px solid var(--surface);
+  border-radius: 8px;
+}
+
+.table-header,
+.table-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr .85fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-header {
+  padding: 10px 0 7px;
+  color: #777f89;
+  font-size: 9px;
+}
+
+.table-header span:not(:first-child),
+.table-row span {
+  text-align: right;
+}
+
+.table-row {
+  min-height: 30px;
+  color: #aeb3ba;
+  font-size: 10px;
+  border-top: 1px solid rgba(255,255,255,.035);
+}
+
+.table-row strong {
+  color: #d4d7dc;
+  font-weight: 550;
+}
+
+.count-badge {
+  min-width: 23px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  color: #bfa4f2;
+  font-size: 10px;
+  background: rgba(195,164,255,.1);
+  border: 1px solid rgba(195,164,255,.12);
+  border-radius: 7px;
+}
+
+.provider-list {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 0 13px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #484451 var(--surface);
+  scrollbar-width: thin;
+}
+
+.provider-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.provider-list::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+.provider-list::-webkit-scrollbar-thumb {
+  background: #484451;
+  border: 2px solid var(--surface);
+  border-radius: 8px;
+}
+
+.provider-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.provider-mark {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 9px;
+}
+
+.provider-color-0 {
+  color: #c7a6ff;
+  background: rgba(164,117,239,.16);
+}
+
+.provider-color-1 {
+  color: #f28f79;
+  background: rgba(230,112,90,.14);
+}
+
+.provider-color-2 {
+  color: #67d8af;
+  background: rgba(88,198,151,.14);
+}
+
+.provider-color-3 {
+  color: #75b8f5;
+  background: rgba(83,153,222,.14);
+}
+
+.provider-color-4 {
+  color: #e0bb70;
+  background: rgba(204,163,82,.14);
+}
+
+.provider-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.provider-name strong,
+.provider-line > strong {
+  color: #dfe1e5;
+  font-size: 10px;
+  font-weight: 570;
+}
+
+.provider-name small {
+  color: #858d97;
+  font-size: 9px;
+}
+
+.provider-progress {
+  height: 3px;
+  margin: 8px 0 0 41px;
+  overflow: hidden;
+  background: #282e35;
+  border-radius: 4px;
+}
+
+.provider-progress span {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+}
+
+.compact-empty {
+  min-height: 120px;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+  color: #818994;
+  font-size: 10px;
+  text-align: center;
+}

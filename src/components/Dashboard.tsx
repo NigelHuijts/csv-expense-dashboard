@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, List, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, List, Wallet } from 'lucide-react'
 import EmptyState from './EmptyState'
+import KeywordsPanel from './KeywordsPanel'
 import { formatCurrency, transactionGroupName } from '../domain/bankData'
 import { getPeriodKey, getPeriodLabels, PERIOD_GRANULARITY_LABELS, type PeriodBucket, type PeriodGranularity } from '../domain/period'
 import type { Transaction } from '../domain/types'
@@ -17,7 +18,10 @@ type Totals = {
 
 export default function Dashboard({
   transactions,
+  keywordTransactions,
   keywords,
+  onAddKeyword,
+  onRemoveKeyword,
   totals,
   granularity,
   hasTransactionsInPeriod,
@@ -26,7 +30,10 @@ export default function Dashboard({
   onUpload,
 }: {
   transactions: Transaction[]
+  keywordTransactions: Transaction[]
   keywords: string[]
+  onAddKeyword: (keyword: string) => void
+  onRemoveKeyword: (keyword: string) => void
   totals: Totals
   granularity: PeriodGranularity
   hasTransactionsInPeriod: boolean
@@ -83,12 +90,12 @@ export default function Dashboard({
     <>
       <section className="kpi-grid" aria-label="Kerncijfers">
         <article className="panel kpi-card">
-          <div className="kpi-top"><span>Totaal gestort</span><span className="kpi-icon kpi-red"><ArrowUpRight size={17} /></span></div>
-          <strong>{formatCurrency(totals.deposited)}</strong>
+          <div className="kpi-top"><span>Totaal ontvangen</span><span className="kpi-icon kpi-green"><ArrowDownLeft size={17} /></span></div>
+          <strong>{formatCurrency(totals.withdrawn)}</strong>
         </article>
         <article className="panel kpi-card">
-          <div className="kpi-top"><span>Totaal uitbetaald</span><span className="kpi-icon kpi-green"><ArrowDownLeft size={17} /></span></div>
-          <strong>{formatCurrency(totals.withdrawn)}</strong>
+          <div className="kpi-top"><span>Totaal uitgegeven</span><span className="kpi-icon kpi-red"><ArrowUpRight size={17} /></span></div>
+          <strong>{formatCurrency(totals.deposited)}</strong>
         </article>
         <article className="panel kpi-card">
           <div className="kpi-top"><span>Netto resultaat</span><span className={`kpi-icon ${totals.net >= 0 ? 'kpi-green' : 'kpi-red'}`}><Wallet size={16} /></span></div>
@@ -104,9 +111,9 @@ export default function Dashboard({
       <section className="dashboard-grid">
         <article className="panel chart-panel">
           <div className="section-heading">
-            <div><h2>Overzicht per {PERIOD_GRANULARITY_LABELS[granularity]}</h2><p>Stortingen en uitbetalingen in de gekozen periode</p></div>
+            <div><h2>Overzicht per {PERIOD_GRANULARITY_LABELS[granularity]}</h2><p>Ontvangen en uitgegeven in de gekozen periode</p></div>
             <div className="chart-tools">
-              <div className="chart-legend"><span><i className="legend-dot deposit-dot" /> Gestort</span><span><i className="legend-dot payout-dot" /> Uitbetaald</span></div>
+              <div className="chart-legend"><span><i className="legend-dot payout-dot" /> Ontvangen</span><span><i className="legend-dot deposit-dot" /> Uitgegeven</span></div>
               {pageCount > 1 && (
                 <div className="period-pagination" aria-label="Grafiekperioden">
                   <button
@@ -163,12 +170,12 @@ export default function Dashboard({
             <>
               <div className="chart-wrap"><Suspense fallback={<div className="chart-loading">Grafiek laden...</div>}><PeriodChart data={visiblePeriodData} /></Suspense></div>
               <div className="monthly-table">
-                <div className="table-header"><span>Periode</span><span>Gestort</span><span>Uitbetaald</span><span>Netto</span></div>
+                <div className="table-header"><span>Periode</span><span>Ontvangen</span><span>Uitgegeven</span><span>Netto</span></div>
                 {[...visiblePeriodData].reverse().map((item) => (
                   <div className="table-row" key={item.key}>
                     <strong>{item.label}</strong>
-                    <span>{formatCurrency(item.deposits)}</span>
                     <span>{formatCurrency(item.withdrawals)}</span>
+                    <span>{formatCurrency(item.deposits)}</span>
                     <span className={item.net >= 0 ? 'text-green' : 'text-red'}>{formatCurrency(item.net)}</span>
                   </div>
                 ))}
@@ -181,32 +188,39 @@ export default function Dashboard({
           ) : <EmptyState onUpload={onUpload} />}
         </article>
 
-        <article className="panel provider-panel">
-          <div className="section-heading">
-            <div><h2>Per aanbieder</h2><p>Waar je geld naartoe gaat</p></div>
-            <span className="count-badge">{providers.length}</span>
-          </div>
-          {providers.length ? (
-            <div className="provider-list">
-              {providers.map((provider, index) => {
-                const colorClass = `provider-color-${index % 5}`
-                const volume = provider.deposits + provider.withdrawals
-                const totalVolume = totals.deposited + totals.withdrawn
-                const portion = totalVolume > 0 ? volume / totalVolume * 100 : 0
-                return (
-                  <div className="provider-item" key={provider.provider}>
-                    <div className="provider-line"><span className={`provider-mark ${colorClass}`}>{provider.provider.slice(0, 1).toUpperCase()}</span>
-                      <div className="provider-name"><strong>{provider.provider}</strong><small>{formatCurrency(provider.deposits)} gestort</small></div>
-                      <strong className={provider.net >= 0 ? 'text-green' : 'text-red'}>{formatCurrency(provider.net)}</strong>
-                    </div>
-                    <div className="provider-progress"><span className={colorClass} style={{ width: `${Math.min(portion, 100)}%` }} /></div>
-                  </div>
-                )
-              })}
+        <div className="dashboard-side-stack">
+          <KeywordsPanel
+            transactions={keywordTransactions}
+            keywords={keywords}
+            onAddKeyword={onAddKeyword}
+            onRemoveKeyword={onRemoveKeyword}
+          />
+          <article className="panel provider-panel">
+            <div className="section-heading">
+              <div><h2>Per aanbieder</h2><p>Waar je geld naartoe gaat</p></div>
+              <span className="count-badge">{providers.length}</span>
             </div>
-          ) : <div className="compact-empty">Aanbieders verschijnen zodra transacties zijn herkend.</div>}
-          <div className="provider-note"><ShieldCheck size={14} /> Trefwoorden en eigen groepen</div>
-        </article>
+            {providers.length ? (
+              <div className="provider-list">
+                {providers.map((provider, index) => {
+                  const colorClass = `provider-color-${index % 5}`
+                  const volume = provider.deposits + provider.withdrawals
+                  const totalVolume = totals.deposited + totals.withdrawn
+                  const portion = totalVolume > 0 ? volume / totalVolume * 100 : 0
+                  return (
+                    <div className="provider-item" key={provider.provider}>
+                      <div className="provider-line"><span className={`provider-mark ${colorClass}`}>{provider.provider.slice(0, 1).toUpperCase()}</span>
+                        <div className="provider-name"><strong>{provider.provider}</strong><small>{formatCurrency(provider.deposits)} uitgegeven</small></div>
+                        <strong className={provider.net >= 0 ? 'text-green' : 'text-red'}>{formatCurrency(provider.net)}</strong>
+                      </div>
+                      <div className="provider-progress"><span className={colorClass} style={{ width: `${Math.min(portion, 100)}%` }} /></div>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : <div className="compact-empty">Aanbieders verschijnen zodra transacties zijn herkend.</div>}
+          </article>
+        </div>
       </section>
     </>
   )

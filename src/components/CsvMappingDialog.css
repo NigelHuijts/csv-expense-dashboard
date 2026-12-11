@@ -1,0 +1,113 @@
+.modal-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(8,10,12,.76);
+  backdrop-filter: blur(5px);
+}
+
+.mapping-modal {
+  width: min(480px, 100%);
+  padding: 21px;
+  background: #1a1f25;
+  border: 1px solid #383f49;
+  border-radius: 13px;
+  box-shadow: 0 25px 90px rgba(0,0,0,.5);
+}
+
+.mapping-title,
+.mapping-title > div {
+  display: flex;
+  align-items: center;
+}
+
+.mapping-title {
+  justify-content: space-between;
+}
+
+.mapping-title > div {
+  gap: 11px;
+}
+
+.mapping-title > button {
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  color: #9da4ae;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.modal-icon {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  color: #c3a4ff;
+  background: rgba(195,164,255,.1);
+  border-radius: 9px;
+}
+
+.mapping-title h2 {
+  color: #e8eaf0;
+  font-size: 14px;
+}
+
+.mapping-title p {
+  margin-top: 4px;
+  color: #8e96a0;
+  font-size: 10px;
+}
+
+.mapping-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin: 24px 0;
+}
+
+.mapping-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #c0c5cc;
+  font-size: 10px;
+}
+
+.required-mark {
+  color: #ee8b76;
+}
+
+.mapping-fields select {
+  height: 36px;
+  padding: 0 9px;
+  color: #e0e3e7;
+  font-size: 10px;
+  background: #13171c;
+  border: 1px solid #353d46;
+  border-radius: 6px;
+}
+
+.mapping-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #2b3139;
+}
+
+.mapping-footer > span {
+  color: #8b939d;
+  font-size: 10px;
+}
+
+
+.mapping-fields select option {
+  color: #e7e9ed;
+  background: #1b2026;
+}

@@ -1,0 +1,160 @@
+.side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.budget-status {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  color: #69d4a7;
+  background: rgba(88,198,151,.11);
+  border-radius: 7px;
+}
+
+.status-warning {
+  color: #f18a72;
+  background: rgba(230,112,90,.11);
+}
+
+.budget-numbers {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 22px 0 9px;
+}
+
+.budget-numbers strong {
+  color: #e9ebef;
+  font-size: 20px;
+  font-weight: 620;
+  letter-spacing: -.5px;
+}
+
+.budget-numbers span {
+  color: #9097a1;
+  font-size: 10px;
+}
+
+.budget-track {
+  height: 6px;
+  overflow: hidden;
+  background: #30343b;
+  border-radius: 5px;
+}
+
+.budget-fill {
+  height: 100%;
+  display: block;
+  background: linear-gradient(90deg, #9f82dc, #c0a1fa);
+  border-radius: inherit;
+  transition: width .2s ease;
+}
+
+.fill-warning {
+  background: linear-gradient(90deg, #e06f5c, #f19378);
+}
+
+.budget-caption {
+  min-height: 14px;
+  margin-top: 8px;
+  color: #858d97;
+  font-size: 9px;
+}
+
+.budget-form {
+  padding-top: 14px;
+  margin-top: 15px;
+  border-top: 1px solid #292f37;
+}
+
+.budget-form > label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.budget-input-wrap {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  color: #868e98;
+  background: var(--surface-input);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+}
+
+.budget-input-wrap input {
+  font-size: 10px;
+}
+
+.budget-warning {
+  border-color: rgba(241,134,112,.3);
+}
+
+.data-panel .section-heading {
+  margin-bottom: 12px;
+}
+
+.muted-icon {
+  color: #929ba5;
+}
+
+.session-data-note {
+  margin: 0 0 10px;
+  color: #929ba5;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.data-action {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  color: #b9bec6;
+  font-size: 10px;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,.045);
+}
+
+.data-action > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.data-action > span svg {
+  color: #a798c2;
+}
+
+.action-arrow {
+  color: #69727d;
+  transform: rotate(-90deg);
+}
+
+.data-action:hover {
+  color: #e4e6ea;
+}
+
+.data-action:hover .action-arrow {
+  color: #c3a4ff;
+}
+
+.action-danger > span svg {
+  color: #e38a78;
+}
+
+.action-danger:hover {
+  color: #f09784;
+}

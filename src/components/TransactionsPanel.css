@@ -1,0 +1,328 @@
+.transaction-panel {
+  --transaction-row-height: 3.375rem;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.transaction-heading {
+  align-items: center;
+}
+
+.transaction-controls {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 5px;
+}
+
+.search-field {
+  height: var(--control-height);
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  min-width: 100px;
+  color: #818994;
+  background: var(--surface-input);
+  border: 1px solid #2b323a;
+  border-radius: var(--radius-control);
+}
+
+
+.transactions-scroll {
+  height: auto;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow-y: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--border);
+  scrollbar-color: #484451 var(--surface);
+  scrollbar-width: thin;
+}
+
+.transactions-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.transactions-scroll::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+.transactions-scroll::-webkit-scrollbar-thumb {
+  background: #484451;
+  border: 2px solid var(--surface);
+  border-radius: 8px;
+}
+
+.transactions-scroll::-webkit-scrollbar-thumb:hover {
+  background: #665c78;
+}
+
+.transaction-spacer {
+  pointer-events: none;
+}
+
+.transaction-row {
+  position: relative;
+  height: var(--transaction-row-height);
+  min-height: var(--transaction-row-height);
+  display: flex;
+  flex: 0 0 var(--transaction-row-height);
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.045);
+  transition: opacity .16s ease;
+}
+
+.transaction-row-editing {
+  z-index: 4;
+}
+
+.transaction-group-heading {
+  width: 100%;
+  height: var(--transaction-row-height);
+  min-height: var(--transaction-row-height);
+  display: flex;
+  flex: 0 0 var(--transaction-row-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 9px;
+  color: #cbb4f2;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(195,164,255,.055);
+  border: 0;
+  border-bottom: 1px solid rgba(195,164,255,.13);
+  border-radius: 0;
+  transition: background .14s ease;
+}
+
+.transaction-group-heading:hover {
+  background: rgba(195,164,255,.105);
+}
+
+.transaction-group-heading > svg {
+  flex: 0 0 auto;
+  color: #a98bd6;
+  transition: transform .16s ease;
+}
+
+.transaction-group-heading > svg.group-chevron-collapsed {
+  transform: rotate(-90deg);
+}
+
+.transaction-group-heading strong {
+  flex: 1;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transaction-group-heading span {
+  flex: 0 0 auto;
+  color: #858d97;
+  font-size: 9px;
+}
+
+.transaction-muted {
+  opacity: .53;
+}
+
+.include-toggle {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  color: #14181c;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid #515a64;
+  border-radius: 5px;
+}
+
+.include-toggle:hover {
+  border-color: var(--accent);
+}
+
+.toggle-on {
+  color: #16121c;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.transaction-symbol {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.symbol-out {
+  color: #ed8b77;
+  background: rgba(230,112,90,.1);
+}
+
+.symbol-in {
+  color: #66d0a6;
+  background: rgba(88,198,151,.1);
+}
+
+.transaction-description {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.transaction-description strong {
+  overflow: hidden;
+  color: #d9dce1;
+  font-size: 10px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transaction-description small {
+  color: #828a94;
+  font-size: 9px;
+}
+
+.manual-tag {
+  padding: 2px 5px;
+  margin-left: 6px;
+  color: #c0a1fb;
+  font-size: 8px;
+  background: rgba(195,164,255,.09);
+  border-radius: 4px;
+}
+
+.transaction-amount {
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.transaction-group-action {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.group-edit-trigger {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #848c96;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  opacity: .6;
+}
+
+.transaction-row:hover .group-edit-trigger,
+.group-edit-trigger:focus-visible,
+.group-edit-trigger.has-custom-group {
+  color: #c7a6ff;
+  background: rgba(195,164,255,.09);
+  opacity: 1;
+}
+
+.group-editor {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% - 1px);
+  right: 0;
+  width: min(250px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px;
+  background: var(--surface-raised);
+  border: 1px solid #45404f;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.4);
+}
+
+.group-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #a7afb8;
+  font-size: 9px;
+}
+
+.group-editor input {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height-small);
+  padding: 0 8px;
+  color: #dfe2e6;
+  font-size: 10px;
+  background: var(--surface-input);
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  outline: 0;
+}
+
+.group-editor input:focus {
+  border-color: #8e73bd;
+}
+
+.group-editor > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.group-editor button {
+  min-height: 27px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  color: #b6bdc5;
+  font-size: 9px;
+  cursor: pointer;
+  background: #272d35;
+  border: 1px solid #3b424c;
+  border-radius: var(--radius-small);
+}
+
+.group-editor button[type="submit"] {
+  color: #17131e;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.transaction-empty {
+  padding: 28px 12px;
+  color: #858d97;
+  font-size: 10px;
+  text-align: center;
+}
+
+.show-more {
+  width: 100%;
+  padding: 12px 0 2px;
+  color: #bca0f0;
+  font-size: 10px;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}

@@ -31,8 +31,8 @@ const statusOptions: OptionMenuOption<StatusFilter>[] = [
 
 const directionOptions: OptionMenuOption<DirectionFilter>[] = [
   { value: 'all', label: 'Alle transacties' },
-  { value: 'deposits', label: 'Stortingen' },
-  { value: 'payouts', label: 'Uitbetalingen' },
+  { value: 'payouts', label: 'Ontvangen' },
+  { value: 'deposits', label: 'Uitgegeven' },
 ]
 
 export default function TransactionsPanel({

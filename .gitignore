@@ -12,6 +12,7 @@ dist
 dist-ssr
 *.local
 *.csv
+!/src/test-data/*.csv
 *.json
 !.vscode/extensions.json
 !package.json

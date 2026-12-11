@@ -6,7 +6,6 @@ import {
   EMPTY_DATA,
   mapTransactions,
   suggestColumnMapping,
-  transactionKey,
 } from './domain/bankData'
 import { generateDemoTransactions } from './domain/demoData'
 import type { AppData, ColumnMapping, ParsedRow } from './domain/types'
@@ -39,6 +38,7 @@ export default function useBankData() {
   const [mappingRows, setMappingRows] = useState<ParsedRow[] | null>(null)
   const [mappingHeaders, setMappingHeaders] = useState<string[]>([])
   const [mapping, setMapping] = useState<ColumnMapping>({ date: '', description: '', amount: '', direction: '' })
+  const [replaceOnImport, setReplaceOnImport] = useState(false)
   const [currentMonth] = useState(() => {
     const now = new Date()
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
@@ -66,7 +66,7 @@ export default function useBankData() {
     setNotice('')
   }
 
-  function acceptRows(rows: ParsedRow[], headers: string[]) {
+  function acceptRows(rows: ParsedRow[], headers: string[], replaceExisting = false) {
     if (!rows.length || !headers.length) {
       showError('Dit CSV-bestand bevat geen transacties.')
       return
@@ -76,17 +76,17 @@ export default function useBankData() {
       setMappingRows(rows)
       setMappingHeaders(headers)
       setMapping(suggested)
+      setReplaceOnImport(replaceExisting)
       return
     }
-    importRows(rows, suggested, headers)
+    importRows(rows, suggested, headers, replaceExisting)
   }
 
-  async function handleCsv(file?: File) {
-    if (!file) return
+  async function handleCsvText(source: string | Promise<string>, replaceExisting = false) {
     setError('')
     setNotice('')
     try {
-      const result = Papa.parse<ParsedRow>(await file.text(), {
+      const result = Papa.parse<ParsedRow>(await source, {
         header: true,
         skipEmptyLines: 'greedy',
         delimiter: '',
@@ -98,26 +98,39 @@ export default function useBankData() {
         return
       }
       const rows = result.data.filter((row) => Object.values(row).some((value) => String(value ?? '').trim()))
-      acceptRows(rows, result.meta.fields ?? [])
+      acceptRows(rows, result.meta.fields ?? [], replaceExisting)
     } catch {
       showError('Het CSV-bestand kon niet worden geopend.')
     }
   }
 
-  function importRows(rows: ParsedRow[], selectedMapping: ColumnMapping, headers = mappingHeaders) {
+  function handleCsv(file?: File) {
+    if (file) void handleCsvText(file.text())
+  }
+
+  function importRows(
+    rows: ParsedRow[],
+    selectedMapping: ColumnMapping,
+    headers = mappingHeaders,
+    replaceExisting = false,
+  ) {
     if (!selectedMapping.date || !selectedMapping.description || !selectedMapping.amount) {
       showError('Kies een datum-, omschrijving- en bedragkolom.')
       return
     }
-    const result = mapTransactions(rows, selectedMapping, headers, data.keywords, data.transactions)
+    const result = mapTransactions(rows, selectedMapping, headers, data.keywords, replaceExisting ? [] : data.transactions)
     if (!result.transactions.length) {
       showError(result.skipped ? `Geen nieuwe transacties toegevoegd (${result.skipped} ongeldig of dubbel).` : 'Geen transacties gevonden.')
     } else {
-      setData((current) => ({ ...current, transactions: [...current.transactions, ...result.transactions] }))
-      setNotice(`${result.transactions.length} transacties toegevoegd${result.skipped ? `, ${result.skipped} overgeslagen` : ''}.`)
+      setData((current) => ({
+        ...current,
+        transactions: replaceExisting ? result.transactions : [...current.transactions, ...result.transactions],
+      }))
+      setNotice(`${result.transactions.length} transacties ${replaceExisting ? 'geladen' : 'toegevoegd'}${result.skipped ? `, ${result.skipped} overgeslagen` : ''}.`)
       setError('')
     }
     setMappingRows(null)
+    setReplaceOnImport(false)
   }
 
   function toggleTransaction(id: string) {
@@ -176,13 +189,9 @@ export default function useBankData() {
 
   function loadSampleData() {
     const samples = generateDemoTransactions(data.keywords)
-    setData((current) => {
-      const seen = new Set(current.transactions.map(transactionKey))
-      const added = samples.filter((sample) => !seen.has(transactionKey(sample)))
-      return { ...current, transactions: [...current.transactions, ...added] }
-    })
+    setData((current) => ({ ...current, transactions: samples }))
     setError('')
-    setNotice('De ingebouwde CSV-dataset is geladen of bijgewerkt.')
+    setNotice('De voorbeelddata is geladen.')
   }
 
   function clearAll() {
@@ -198,7 +207,7 @@ export default function useBankData() {
   function saveBudget(budget: number | null) {
     setData((current) => ({ ...current, budget }))
     setError('')
-    setNotice(budget === null ? 'Geen maandlimiet ingesteld.' : 'Maandbudget opgeslagen.')
+    setNotice('')
   }
 
   return {
@@ -210,11 +219,15 @@ export default function useBankData() {
     mapping,
     currentMonthDeposited,
     setMapping,
-    closeMapping: () => setMappingRows(null),
+    closeMapping: () => {
+      setMappingRows(null)
+      setReplaceOnImport(false)
+    },
     clearError: () => setError(''),
     handleCsv,
+    handleCsvText,
     importMappedRows: () => {
-      if (mappingRows) importRows(mappingRows, mapping)
+      if (mappingRows) importRows(mappingRows, mapping, mappingHeaders, replaceOnImport)
     },
     toggleTransaction,
     setTransactionGroup,

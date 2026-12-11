@@ -1,0 +1,21 @@
+.sample-data-picker {
+  position: relative;
+}
+
+.filter-menu.sample-data-menu {
+  width: min(270px, calc(100vw - 32px));
+}
+
+.sample-data-menu .filter-option {
+  height: auto;
+  min-height: 36px;
+  align-items: flex-start;
+  padding: 7px 8px;
+}
+
+.sample-data-menu .filter-option-label {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}

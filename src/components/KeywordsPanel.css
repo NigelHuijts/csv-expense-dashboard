@@ -1,0 +1,132 @@
+.keyword-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  max-block-size: clamp(7rem, 24vh, 13rem);
+  margin: 15px 0 12px;
+  padding-inline-end: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #484451 var(--surface);
+  scrollbar-width: thin;
+}
+
+.keyword-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.keyword-list::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+.keyword-list::-webkit-scrollbar-thumb {
+  background: #484451;
+  border: 2px solid var(--surface);
+  border-radius: 8px;
+}
+
+.keyword-chip {
+  min-height: 23px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px 0 8px;
+  color: #c7b1ee;
+  font-size: 9px;
+  background: rgba(195,164,255,.085);
+  border: 1px solid rgba(195,164,255,.12);
+  border-radius: 6px;
+}
+
+.keyword-chip button {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  color: #a493c7;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.keyword-chip button:hover {
+  color: #f0a08d;
+}
+
+.keyword-entry {
+  position: relative;
+  z-index: 20;
+}
+
+.keyword-form {
+  height: 33px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 5px 0 9px;
+  background: var(--surface-input);
+  border: 1px solid #303741;
+  border-radius: 7px;
+}
+
+.keyword-form:focus-within {
+  border-color: #8065ad;
+}
+
+.keyword-suggestions {
+  position: absolute;
+  z-index: 25;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-block-size: clamp(6rem, 24vh, 10rem);
+  padding: 7px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-menu);
+  border-radius: 9px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.4);
+  animation: filter-menu-in .12s ease-out;
+}
+
+.keyword-suggestions button {
+  width: 100%;
+  min-height: 30px;
+  flex: 0 0 auto;
+  padding: 0 9px;
+  color: #b6bdc5;
+  font-size: 10px;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  transition: color .14s ease, background .14s ease;
+}
+
+.keyword-suggestions button:hover,
+.keyword-suggestions .keyword-suggestion-active {
+  color: #ece9f2;
+  background: rgba(195,164,255,.1);
+}
+
+.keyword-form input {
+  font-size: 10px;
+}
+
+.keyword-form button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #c5a5ff;
+  cursor: pointer;
+  background: rgba(195,164,255,.1);
+  border: 0;
+  border-radius: 5px;
+}
