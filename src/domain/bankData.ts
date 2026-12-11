@@ -1,6 +1,5 @@
 import type { AppData, ColumnMapping, ParsedRow, Transaction } from './types'
 
-export const STORAGE_KEY = 'bankbalanceapp-data-v1'
 export const DEFAULT_KEYWORDS = [
   'BetCity',
   'Holland Casino',
@@ -27,45 +26,6 @@ const DESCRIPTION_ALIASES = [
 ]
 const AMOUNT_ALIASES = ['bedrag', 'amount', 'mutatiebedrag', 'transactiebedrag']
 const DIRECTION_ALIASES = ['afbij', 'afbijbedrag', 'debitcredit', 'bijaf']
-
-export function readStoredData(): { data: AppData; error: string } {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (!saved) return { data: EMPTY_DATA, error: '' }
-    const parsed: unknown = JSON.parse(saved)
-    if (
-      typeof parsed !== 'object' ||
-      parsed === null ||
-      !('transactions' in parsed) ||
-      !Array.isArray(parsed.transactions) ||
-      !('keywords' in parsed) ||
-      !Array.isArray(parsed.keywords) ||
-      !('budget' in parsed) ||
-      typeof parsed.budget !== 'number'
-    ) {
-      return {
-        data: EMPTY_DATA,
-        error: 'Opgeslagen gegevens zijn ongeldig. Importeer een back-up of wis de lokale gegevens.',
-      }
-    }
-    const keywords = parsed.keywords.filter((keyword): keyword is string => typeof keyword === 'string')
-    const transactions = parsed.transactions as Transaction[]
-    return {
-      data: {
-        transactions: keywords.some((keyword) => keyword.trim())
-          ? transactions
-          : transactions.map((transaction) =>
-              transaction.manualOverride ? transaction : { ...transaction, included: true },
-            ),
-        keywords,
-        budget: parsed.budget,
-      },
-      error: '',
-    }
-  } catch {
-    return { data: EMPTY_DATA, error: 'Lokale gegevens konden niet worden gelezen. Controleer de browseropslag.' }
-  }
-}
 
 export function normalizeHeader(value: string) {
   return value.toLocaleLowerCase('nl-NL').replace(/[^a-z0-9]/g, '')

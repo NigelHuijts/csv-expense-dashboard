@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { AlertTriangle, Check, ChevronDown, CloudOff, Download, Plus, Trash2, Upload, X } from 'lucide-react'
+import { useMemo, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { AlertTriangle, Check, CloudOff, Plus, Trash2, X } from 'lucide-react'
 import { formatCurrency, transactionMerchantHint } from '../domain/bankData'
 import type { AppData } from '../domain/types'
 
@@ -9,8 +9,6 @@ export default function SettingsPanel({
   onSaveBudget,
   onAddKeyword,
   onRemoveKeyword,
-  onExportBackup,
-  onImportBackup,
   onClear,
 }: {
   data: AppData
@@ -18,8 +16,6 @@ export default function SettingsPanel({
   onSaveBudget: (budget: number) => void
   onAddKeyword: (keyword: string) => void
   onRemoveKeyword: (keyword: string) => void
-  onExportBackup: () => void
-  onImportBackup: (file: File) => void
   onClear: () => void
 }) {
   const [budgetInput, setBudgetInput] = useState(String(data.budget))
@@ -27,7 +23,6 @@ export default function SettingsPanel({
   const [keywordInput, setKeywordInput] = useState('')
   const [keywordSuggestionsOpen, setKeywordSuggestionsOpen] = useState(false)
   const [activeSuggestion, setActiveSuggestion] = useState(-1)
-  const backupInput = useRef<HTMLInputElement>(null)
   const budgetExceeded = currentMonthDeposited > data.budget
   const keywordSuggestions = useMemo(() => {
     const candidates = new Map<string, { label: string; count: number }>()
@@ -122,7 +117,7 @@ export default function SettingsPanel({
       </article>
 
       <article className="panel keywords-panel" id="settings">
-        <div className="section-heading"><div><h2>Herkenningsregels</h2><p>Beheer je trefwoorden</p></div><span className="count-badge">{data.keywords.length}</span></div>
+        <div className="section-heading"><div><h2>Trefwoorden</h2><p>Beheer je herkenningsregels</p></div><span className="count-badge">{data.keywords.length}</span></div>
         <div className="keyword-list">
           {data.keywords.map((keyword) => <span className="keyword-chip" key={keyword}>{keyword}<button onClick={() => onRemoveKeyword(keyword)} aria-label={`${keyword} verwijderen`}><X size={13} /></button></span>)}
         </div>
@@ -165,15 +160,9 @@ export default function SettingsPanel({
       </article>
 
       <article className="panel data-panel">
-        <div className="section-heading"><div><h2>Jouw gegevens</h2><p>Blijven op dit apparaat</p></div><CloudOff size={17} className="muted-icon" /></div>
-        <button className="data-action" onClick={onExportBackup}><span><Download size={16} /> JSON back-up exporteren</span><ChevronDown size={14} className="action-arrow" /></button>
-        <button className="data-action" onClick={() => backupInput.current?.click()}><span><Upload size={16} /> Back-up terugzetten</span><ChevronDown size={14} className="action-arrow" /></button>
-        <input ref={backupInput} type="file" accept=".json,application/json" hidden onChange={(event) => {
-          const file = event.target.files?.[0]
-          if (file) onImportBackup(file)
-          event.currentTarget.value = ''
-        }} />
-        <button className="data-action action-danger" onClick={onClear}><span><Trash2 size={16} /> Alle gegevens wissen</span><ChevronDown size={14} className="action-arrow" /></button>
+        <div className="section-heading"><div><h2>Sessiegegevens</h2><p>Alleen in geheugen; herladen wist ze</p></div><CloudOff size={17} className="muted-icon" /></div>
+        <p className="session-data-note">Geen browseropslag of JSON-back-ups. De CSV wordt niet gekopieerd of geüpload.</p>
+        <button className="data-action action-danger" onClick={onClear}><span><Trash2 size={16} /> Sessiegegevens wissen</span></button>
       </article>
     </aside>
   )

@@ -47,7 +47,7 @@ function App() {
           <a href="#transactions">Transacties</a>
           <a href="#settings">Instellingen</a>
         </nav>
-        <div className="privacy-pill"><ShieldCheck size={15} /> <span>Alleen op dit apparaat</span></div>
+        <div className="privacy-pill"><ShieldCheck size={15} /> <span>Alleen in geheugen</span></div>
       </header>
 
       <main>
@@ -95,13 +95,11 @@ function App() {
             onSaveBudget={bank.saveBudget}
             onAddKeyword={bank.addKeyword}
             onRemoveKeyword={bank.removeKeyword}
-            onExportBackup={bank.exportBackup}
-            onImportBackup={(file) => void bank.importBackup(file)}
             onClear={bank.clearAll}
           />
         </section>
 
-        <footer className="page-footer"><ShieldCheck size={14} /><span>Je bankgegevens verlaten nooit deze browser.</span><span className="footer-separator">·</span><span>Geen account, geen cloud, geen tracking.</span></footer>
+        <footer className="page-footer"><ShieldCheck size={14} /><span>Geen browseropslag of uploads; data blijft in deze sessie.</span><span className="footer-separator">·</span><span>Geen account, cloud of tracking.</span></footer>
       </main>
 
       {dragging && <div className="drop-overlay">

@@ -1412,6 +1412,13 @@ h1 span {
   color: #929ba5;
 }
 
+.session-data-note {
+  margin: 0 0 10px;
+  color: #929ba5;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .data-action {
   width: 100%;
   min-height: 36px;

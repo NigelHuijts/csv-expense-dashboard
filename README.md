@@ -13,12 +13,14 @@ Maak een productiebuild met `npm run build`.
 
 ## Privacy en gegevens
 
-CSV-bestanden worden alleen in de browser verwerkt. Transacties, herkenningsregels en het budget worden lokaal in `localStorage` bewaard; er is geen backend, cloudopslag, telemetry of externe API-koppeling. Gebruik de JSON-back-up om gegevens veilig te stellen of over te zetten. CSV's, JSON-back-ups en `.env*`-bestanden zijn standaard uitgesloten van Git.
+CSV-bestanden worden in de browser verwerkt. Transacties, herkenningsregels, groepen en budget bestaan alleen in het geheugen van de geopende pagina: de app schrijft ze niet naar `localStorage`, `sessionStorage` of een backend en uploadt ze niet. Herladen wist de sessie. Er zijn geen JSON-imports of -exports, cloudopslag, telemetry of externe API-koppelingen.
+
+Bij het starten verwijdert deze versie de twee opslagsleutels van oudere versies zonder hun inhoud te lezen. Als de browser dat wissen weigert, toont de app een foutmelding. Eerder handmatig geëxporteerde JSON-bestanden blijven op de plek waar je ze zelf hebt opgeslagen; verwijder zulke bestanden zelf als je ze niet meer wilt bewaren. CSV's, JSON-back-ups en `.env*`-bestanden zijn standaard uitgesloten van Git.
 
 CSV-upload ondersteunt komma- en puntkommascheiding, Nederlandse bedragen en automatische herkenning van gangbare bankkolommen. Voor onbekende kolommen verschijnt een mapper.
 
-Bij een nieuwe installatie genereert de app 1.000 fictieve voorbeeldtransacties in de browser. De meegeleverde test-CSV blijft lokaal en wordt niet in de app-bundle of Git opgenomen; je kunt die zelf via CSV-import verwerken.
+Een nieuwe sessie start leeg. Met **Probeer voorbeelddata** laad je 1.000 fictieve transacties in het geheugen; de voorbeelddata bevat salarisinkomsten en een licht positief totaal. De meegeleverde test-CSV blijft lokaal en wordt niet in de app-bundle of Git opgenomen; je kunt die zelf via CSV-import verwerken.
 
 Als je alle herkenningstrefwoorden verwijdert, worden transacties standaard allemaal meegenomen, behalve transacties die je handmatig hebt uitgesloten.
 
-Trefwoordsuggesties komen lokaal uit transactieomschrijvingen. De transactielijst kan filteren op status, soort en bedrijf/dienst, sorteren op datum, bedrag of omschrijving, en groeperen op herkende aanbieder of eigen groepen. Eigen groepen worden lokaal opgeslagen en meegenomen in JSON-back-ups.
+Trefwoordsuggesties komen lokaal uit transactieomschrijvingen. De transactielijst kan filteren op status, soort en bedrijf/dienst, sorteren op datum, bedrag of omschrijving, en groeperen op herkende aanbieder of eigen groepen. Eigen groepen blijven alleen in het geheugen van de huidige sessie.
