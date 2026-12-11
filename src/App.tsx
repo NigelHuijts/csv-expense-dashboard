@@ -1,16 +1,42 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { AlertTriangle, Check, ShieldCheck, Upload, Wallet, X } from 'lucide-react'
 import CsvMappingDialog from './components/CsvMappingDialog'
 import Dashboard from './components/Dashboard'
+import PeriodFilter from './components/PeriodFilter'
 import SettingsPanel from './components/SettingsPanel'
 import TransactionsPanel from './components/TransactionsPanel'
+import { filterTransactionsByPeriod } from './domain/period'
+import type { PeriodSelection } from './domain/period'
 import useBankData from './useBankData'
 import './App.css'
 
 function App() {
   const bank = useBankData()
   const [dragging, setDragging] = useState(false)
+  const [period, setPeriod] = useState<PeriodSelection>({ from: '', to: '', granularity: 'month' })
   const csvInput = useRef<HTMLInputElement>(null)
+  const periodTransactions = useMemo(
+    () => filterTransactionsByPeriod(bank.data.transactions, period),
+    [bank.data.transactions, period],
+  )
+  const includedPeriodTransactions = useMemo(
+    () => periodTransactions.filter((transaction) => transaction.included),
+    [periodTransactions],
+  )
+  const periodTotals = useMemo(() => {
+    let deposited = 0
+    let withdrawn = 0
+    for (const transaction of includedPeriodTransactions) {
+      if (transaction.amount < 0) deposited += Math.abs(transaction.amount)
+      else if (transaction.amount > 0) withdrawn += transaction.amount
+    }
+    return {
+      deposited,
+      withdrawn,
+      net: withdrawn - deposited,
+      transactionCount: includedPeriodTransactions.length,
+    }
+  }, [includedPeriodTransactions])
 
   function chooseCsv() {
     csvInput.current?.click()
@@ -38,10 +64,10 @@ function App() {
       }}
     >
       <header className="topbar">
-        <a className="brand" href="#overview" aria-label="MijnBankBalans overzicht">
-          <span className="brand-icon"><Wallet size={19} /></span>
+        <div className="brand">
+          <span className="brand-icon" aria-hidden="true"><Wallet size={19} /></span>
           <span>Mijn<span className="brand-accent">BankBalans</span></span>
-        </a>
+        </div>
         <div className="privacy-pill"><ShieldCheck size={15} /> <span>Alleen in geheugen</span></div>
       </header>
 
@@ -67,18 +93,24 @@ function App() {
           </div>
         )}
 
+        <PeriodFilter period={period} onChange={setPeriod} />
+
         <Dashboard
-          transactions={bank.matchedTransactions}
+          transactions={includedPeriodTransactions}
           keywords={bank.data.keywords}
-          totals={bank.totals}
+          totals={periodTotals}
+          granularity={period.granularity}
+          hasTransactionsInPeriod={periodTransactions.length > 0}
+          hasTransactions={bank.data.transactions.length > 0}
+          dateRangeActive={Boolean(period.from || period.to)}
           onUpload={chooseCsv}
         />
 
         <section className="bottom-grid">
           <TransactionsPanel
-            transactions={bank.data.transactions}
+            transactions={periodTransactions}
             keywords={bank.data.keywords}
-            includedCount={bank.matchedTransactions.length}
+            includedCount={includedPeriodTransactions.length}
             onToggle={bank.toggleTransaction}
             onGroupTransaction={bank.setTransactionGroup}
             onUpload={chooseCsv}
@@ -86,7 +118,7 @@ function App() {
           <SettingsPanel
             key={bank.data.budget}
             data={bank.data}
-            currentMonthDeposited={bank.totals.currentMonthDeposited}
+            currentMonthDeposited={bank.currentMonthDeposited}
             onSaveBudget={bank.saveBudget}
             onAddKeyword={bank.addKeyword}
             onRemoveKeyword={bank.removeKeyword}

@@ -1,46 +1,70 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
-import { ArrowDownLeft, ArrowUpRight, ShieldCheck, Wallet } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, List, ShieldCheck, Wallet } from 'lucide-react'
 import EmptyState from './EmptyState'
-import { formatCurrency, monthLabel, transactionGroupName } from '../domain/bankData'
+import { formatCurrency, transactionGroupName } from '../domain/bankData'
+import { getPeriodKey, getPeriodLabels, PERIOD_GRANULARITY_LABELS, type PeriodBucket, type PeriodGranularity } from '../domain/period'
 import type { Transaction } from '../domain/types'
 
-const MonthlyChart = lazy(() => import('../MonthlyChart'))
+const PeriodChart = lazy(() => import('../PeriodChart'))
+const PERIODS_PER_PAGE = 14
 
 type Totals = {
   deposited: number
   withdrawn: number
   net: number
-  currentMonthNet: number
+  transactionCount: number
 }
 
 export default function Dashboard({
   transactions,
   keywords,
   totals,
+  granularity,
+  hasTransactionsInPeriod,
+  hasTransactions,
+  dateRangeActive,
   onUpload,
 }: {
   transactions: Transaction[]
   keywords: string[]
   totals: Totals
+  granularity: PeriodGranularity
+  hasTransactionsInPeriod: boolean
+  hasTransactions: boolean
+  dateRangeActive: boolean
   onUpload: () => void
 }) {
-  const [currentMonthTitle] = useState(() => {
-    const title = new Intl.DateTimeFormat('nl-NL', { month: 'long', year: 'numeric' }).format(new Date())
-    return title.charAt(0).toLocaleUpperCase('nl-NL') + title.slice(1)
-  })
-
-  const monthlyData = useMemo(() => {
-    const grouped = new Map<string, { month: string; deposits: number; withdrawals: number; net: number }>()
+  const [periodPage, setPeriodPage] = useState(0)
+  const [pageInput, setPageInput] = useState('1')
+  const periodData = useMemo(() => {
+    const grouped = new Map<string, PeriodBucket>()
     for (const transaction of transactions) {
-      const month = transaction.date.slice(0, 7)
-      const current = grouped.get(month) ?? { month, deposits: 0, withdrawals: 0, net: 0 }
+      const key = getPeriodKey(transaction.date, granularity)
+      const current = grouped.get(key) ?? {
+        key,
+        ...getPeriodLabels(key, granularity),
+        deposits: 0,
+        withdrawals: 0,
+        net: 0,
+      }
       if (transaction.amount < 0) current.deposits += Math.abs(transaction.amount)
       if (transaction.amount > 0) current.withdrawals += transaction.amount
       current.net += transaction.amount
-      grouped.set(month, current)
+      grouped.set(key, current)
     }
-    return [...grouped.values()].sort((a, b) => a.month.localeCompare(b.month))
-  }, [transactions])
+    return [...grouped.values()].sort((a, b) => a.key.localeCompare(b.key))
+  }, [granularity, transactions])
+
+  useEffect(() => {
+    setPeriodPage(0)
+    setPageInput('1')
+  }, [granularity, transactions])
+
+  const pageCount = Math.ceil(periodData.length / PERIODS_PER_PAGE)
+  const activePage = Math.min(periodPage, Math.max(pageCount - 1, 0))
+  const pageEnd = periodData.length - activePage * PERIODS_PER_PAGE
+  const pageStart = Math.max(0, pageEnd - PERIODS_PER_PAGE)
+  const visiblePeriodData = periodData.slice(pageStart, pageEnd)
 
   const providers = useMemo(() => {
     const grouped = new Map<string, { provider: string; deposits: number; withdrawals: number; net: number }>()
@@ -71,33 +95,89 @@ export default function Dashboard({
           <strong className={totals.net >= 0 ? 'text-green' : 'text-red'}>{formatCurrency(totals.net)}</strong>
         </article>
         <article className="panel kpi-card">
-          <div className="kpi-top"><span>Deze maand</span><span className={`kpi-icon ${totals.currentMonthNet >= 0 ? 'kpi-green' : 'kpi-red'}`}><ArrowDownLeft size={17} /></span></div>
-          <strong className={totals.currentMonthNet >= 0 ? 'text-green' : 'text-red'}>{formatCurrency(totals.currentMonthNet)}</strong>
-          <small>{currentMonthTitle}</small>
+          <div className="kpi-top"><span>Transacties</span><span className="kpi-icon kpi-green"><List size={16} /></span></div>
+          <strong>{totals.transactionCount.toLocaleString('nl-NL')}</strong>
+          <small>in geselecteerde periode</small>
         </article>
       </section>
 
       <section className="dashboard-grid">
         <article className="panel chart-panel">
           <div className="section-heading">
-            <div><h2>Maandoverzicht</h2><p>Stortingen en uitbetalingen per maand</p></div>
-            <div className="chart-legend"><span><i className="legend-dot deposit-dot" /> Gestort</span><span><i className="legend-dot payout-dot" /> Uitbetaald</span></div>
+            <div><h2>Overzicht per {PERIOD_GRANULARITY_LABELS[granularity]}</h2><p>Stortingen en uitbetalingen in de gekozen periode</p></div>
+            <div className="chart-tools">
+              <div className="chart-legend"><span><i className="legend-dot deposit-dot" /> Gestort</span><span><i className="legend-dot payout-dot" /> Uitbetaald</span></div>
+              {pageCount > 1 && (
+                <div className="period-pagination" aria-label="Grafiekperioden">
+                  <button
+                    type="button"
+                    aria-label="Nieuwere perioden"
+                    disabled={activePage === 0}
+                    onClick={() => {
+                      setPeriodPage(activePage - 1)
+                      setPageInput(String(activePage))
+                    }}
+                  ><ArrowLeft size={13} /></button>
+                  <label className="period-page-field">
+                    <input
+                      type="number"
+                      aria-label="Paginanummer"
+                      min={1}
+                      max={pageCount}
+                      step={1}
+                      required
+                      value={pageInput}
+                      onChange={(event) => setPageInput(event.target.value)}
+                      onBlur={(event) => {
+                        const input = event.currentTarget
+                        if (!input.checkValidity()) {
+                          input.reportValidity()
+                          setPageInput(String(activePage + 1))
+                          return
+                        }
+                        const nextPage = Number(input.value) - 1
+                        setPeriodPage(nextPage)
+                        setPageInput(String(nextPage + 1))
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') event.currentTarget.blur()
+                      }}
+                    />
+                    <span aria-hidden="true">/</span>
+                    <span>{pageCount}</span>
+                  </label>
+                  <button
+                    type="button"
+                    aria-label="Oudere perioden"
+                    disabled={pageStart === 0}
+                    onClick={() => {
+                      setPeriodPage(activePage + 1)
+                      setPageInput(String(activePage + 2))
+                    }}
+                  ><ArrowRight size={13} /></button>
+                </div>
+              )}
+            </div>
           </div>
-          {monthlyData.length ? (
+          {periodData.length ? (
             <>
-              <div className="chart-wrap"><Suspense fallback={<div className="chart-loading">Grafiek laden...</div>}><MonthlyChart data={monthlyData} /></Suspense></div>
+              <div className="chart-wrap"><Suspense fallback={<div className="chart-loading">Grafiek laden...</div>}><PeriodChart data={visiblePeriodData} /></Suspense></div>
               <div className="monthly-table">
-                <div className="table-header"><span>Maand</span><span>Gestort</span><span>Uitbetaald</span><span>Netto</span></div>
-                {[...monthlyData].reverse().slice(0, 5).map((month) => (
-                  <div className="table-row" key={month.month}>
-                    <strong>{monthLabel(month.month)}</strong>
-                    <span>{formatCurrency(month.deposits)}</span>
-                    <span>{formatCurrency(month.withdrawals)}</span>
-                    <span className={month.net >= 0 ? 'text-green' : 'text-red'}>{formatCurrency(month.net)}</span>
+                <div className="table-header"><span>Periode</span><span>Gestort</span><span>Uitbetaald</span><span>Netto</span></div>
+                {[...visiblePeriodData].reverse().map((item) => (
+                  <div className="table-row" key={item.key}>
+                    <strong>{item.label}</strong>
+                    <span>{formatCurrency(item.deposits)}</span>
+                    <span>{formatCurrency(item.withdrawals)}</span>
+                    <span className={item.net >= 0 ? 'text-green' : 'text-red'}>{formatCurrency(item.net)}</span>
                   </div>
                 ))}
               </div>
             </>
+          ) : hasTransactionsInPeriod ? (
+            <div className="compact-empty">Geen meegenomen transacties in deze periode.</div>
+          ) : hasTransactions || dateRangeActive ? (
+            <div className="compact-empty">Geen transacties in de gekozen periode.</div>
           ) : <EmptyState onUpload={onUpload} />}
         </article>
 

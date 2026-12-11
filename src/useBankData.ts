@@ -54,22 +54,12 @@ export default function useBankData() {
     () => data.transactions.filter((transaction) => transaction.included),
     [data.transactions],
   )
-  const totals = useMemo(() => {
-    const deposited = matchedTransactions.filter((transaction) => transaction.amount < 0)
-      .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0)
-    const withdrawn = matchedTransactions.filter((transaction) => transaction.amount > 0)
-      .reduce((sum, transaction) => sum + transaction.amount, 0)
-    const currentMonthTransactions = matchedTransactions.filter((transaction) => transaction.date.startsWith(currentMonth))
-    return {
-      deposited,
-      withdrawn,
-      net: withdrawn - deposited,
-      currentMonthNet: currentMonthTransactions.reduce((sum, transaction) => sum + transaction.amount, 0),
-      currentMonthDeposited: currentMonthTransactions
-        .filter((transaction) => transaction.amount < 0)
-        .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0),
-    }
-  }, [currentMonth, matchedTransactions])
+  const currentMonthDeposited = useMemo(
+    () => matchedTransactions
+      .filter((transaction) => transaction.amount < 0 && transaction.date.startsWith(currentMonth))
+      .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0),
+    [currentMonth, matchedTransactions],
+  )
 
   function showError(message: string) {
     setError(message)
@@ -218,9 +208,7 @@ export default function useBankData() {
     mappingRows,
     mappingHeaders,
     mapping,
-    matchedTransactions,
-    totals,
-    currentMonth,
+    currentMonthDeposited,
     setMapping,
     closeMapping: () => setMappingRows(null),
     clearError: () => setError(''),

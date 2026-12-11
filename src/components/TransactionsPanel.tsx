@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDownLeft, ArrowDownUp, ArrowUpRight, Check, ChevronDown, FileUp, Filter, Layers, Search, Tags } from 'lucide-react'
+import ControlButton from './ControlButton'
 import EmptyState from './EmptyState'
+import FilterChoice from './FilterChoice'
+import OptionMenu from './OptionMenu'
+import type { OptionMenuOption } from './OptionMenu'
 import { formatCurrency, formatDate, transactionGroupName } from '../domain/bankData'
 import type { Transaction } from '../domain/types'
 
@@ -17,6 +21,18 @@ const sortOptions: { value: SortMode; label: string }[] = [
   { value: 'amount-high', label: 'Bedrag: hoog-laag' },
   { value: 'amount-low', label: 'Bedrag: laag-hoog' },
   { value: 'name', label: 'Omschrijving: A-Z' },
+]
+
+const statusOptions: OptionMenuOption<StatusFilter>[] = [
+  { value: 'all', label: 'Alle statussen' },
+  { value: 'included', label: 'Meegenomen' },
+  { value: 'excluded', label: 'Uitgesloten' },
+]
+
+const directionOptions: OptionMenuOption<DirectionFilter>[] = [
+  { value: 'all', label: 'Alle transacties' },
+  { value: 'deposits', label: 'Stortingen' },
+  { value: 'payouts', label: 'Uitbetalingen' },
 ]
 
 export default function TransactionsPanel({
@@ -58,6 +74,10 @@ export default function TransactionsPanel({
   const groupOptions = useMemo(
     () => [...new Set(transactions.map((transaction) => transactionGroupName(transaction, keywords)))].sort((a, b) => a.localeCompare(b, 'nl-NL')),
     [keywords, transactions],
+  )
+  const groupFilterOptions = useMemo<OptionMenuOption<string>[]>(
+    () => [{ value: 'all', label: 'Alle' }, ...groupOptions.map((name) => ({ value: name, label: name }))],
+    [groupOptions],
   )
   const activeGroupFilter = groupOptions.includes(groupFilter) ? groupFilter : 'all'
 
@@ -184,10 +204,10 @@ export default function TransactionsPanel({
         <>
           <div className="transaction-controls">
             <label className="search-field"><Search size={16} /><input value={search} onChange={(event) => { setSearch(event.target.value); resetListScroll() }} placeholder="Zoek omschrijving, datum of bedrijf..." /></label>
-            <div className={`filter-field ${filterOpen ? 'filter-open' : ''}`} ref={filterRef}>
-              <button
+            <div className="control-menu-anchor" ref={filterRef}>
+              <ControlButton
                 ref={filterTriggerRef}
-                className="filter-trigger"
+                active={filterOpen}
                 type="button"
                 aria-haspopup="dialog"
                 aria-expanded={filterOpen}
@@ -195,56 +215,61 @@ export default function TransactionsPanel({
                 aria-label={`Transactiefilters${activeFilters ? `, ${activeFilters} actief` : ''}`}
                 onClick={() => setFilterOpen((open) => !open)}
               >
-                <Filter size={15} />
+                <Filter size={15} className="control-button-icon" />
                 <span>Filters{activeFilters ? ` · ${activeFilters}` : ''}</span>
-                <ChevronDown size={14} className={filterOpen ? 'filter-chevron-open' : ''} />
-              </button>
+                <ChevronDown size={14} className="control-button-chevron" />
+              </ControlButton>
               {filterOpen && (
                 <div className="filter-menu filter-settings" id="transaction-filter-menu" role="dialog" aria-label="Transactiefilters">
-                  <label>Status
-                    <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as StatusFilter); resetListScroll() }}>
-                      <option value="all">Alle statussen</option>
-                      <option value="included">Meegenomen</option>
-                      <option value="excluded">Uitgesloten</option>
-                    </select>
-                  </label>
-                  <label>Type
-                    <select value={directionFilter} onChange={(event) => { setDirectionFilter(event.target.value as DirectionFilter); resetListScroll() }}>
-                      <option value="all">Alle transacties</option>
-                      <option value="deposits">Stortingen</option>
-                      <option value="payouts">Uitbetalingen</option>
-                    </select>
-                  </label>
-                  <label>Bedrijf of dienst
-                    <select value={activeGroupFilter} onChange={(event) => { setGroupFilter(event.target.value); resetListScroll() }}>
-                      <option value="all">Alle</option>
-                      {groupOptions.map((name) => <option value={name} key={name}>{name}</option>)}
-                    </select>
-                  </label>
+                  <FilterChoice
+                    id="transaction-status-menu"
+                    label="Status"
+                    options={statusOptions}
+                    value={statusFilter}
+                    onChange={(value) => { setStatusFilter(value); resetListScroll() }}
+                  />
+                  <FilterChoice
+                    id="transaction-direction-menu"
+                    label="Type"
+                    options={directionOptions}
+                    value={directionFilter}
+                    onChange={(value) => { setDirectionFilter(value); resetListScroll() }}
+                  />
+                  <FilterChoice
+                    id="transaction-group-menu"
+                    label="Bedrijf of dienst"
+                    options={groupFilterOptions}
+                    value={activeGroupFilter}
+                    onChange={(value) => { setGroupFilter(value); resetListScroll() }}
+                  />
                   {activeFilters > 0 && <button className="filter-reset" type="button" onClick={() => { setStatusFilter('all'); setDirectionFilter('all'); setGroupFilter('all'); resetListScroll() }}>Filters wissen</button>}
                 </div>
               )}
             </div>
-            <div className={`sort-field ${sortOpen ? 'sort-open' : ''}`} ref={sortRef}>
-              <button ref={sortTriggerRef} className="sort-trigger" type="button" aria-haspopup="menu" aria-expanded={sortOpen} aria-controls="transaction-sort-menu" aria-label={`Sorteren: ${sortOptions.find((option) => option.value === sortMode)?.label}`} onClick={() => setSortOpen((open) => !open)}>
-                <ArrowDownUp size={14} />
+            <div className="control-menu-anchor" ref={sortRef}>
+              <ControlButton ref={sortTriggerRef} type="button" aria-haspopup="menu" aria-expanded={sortOpen} aria-controls="transaction-sort-menu" aria-label={`Sorteren: ${sortOptions.find((option) => option.value === sortMode)?.label}`} onClick={() => setSortOpen((open) => !open)}>
+                <ArrowDownUp size={14} className="control-button-icon" />
                 <span>{sortOptions.find((option) => option.value === sortMode)?.label}</span>
-                <ChevronDown size={14} className={sortOpen ? 'filter-chevron-open' : ''} />
-              </button>
+                <ChevronDown size={14} className="control-button-chevron" />
+              </ControlButton>
               {sortOpen && (
-                <div className="filter-menu sort-menu" id="transaction-sort-menu" role="menu" aria-label="Transacties sorteren">
-                  {sortOptions.map((option) => (
-                    <button key={option.value} className="filter-option" type="button" role="menuitemradio" aria-checked={sortMode === option.value} onClick={() => { setSortMode(option.value); resetListScroll(); setSortOpen(false); sortTriggerRef.current?.focus() }}>
-                      <span className="filter-option-check">{sortMode === option.value && <Check size={13} />}</span>
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
+                <OptionMenu
+                  id="transaction-sort-menu"
+                  label="Transacties sorteren"
+                  options={sortOptions}
+                  value={sortMode}
+                  onSelect={(mode) => {
+                    setSortMode(mode)
+                    resetListScroll()
+                    setSortOpen(false)
+                    sortTriggerRef.current?.focus()
+                  }}
+                />
               )}
             </div>
-            <button className={`group-trigger ${grouped ? 'group-trigger-active' : ''}`} type="button" aria-pressed={grouped} onClick={() => { setGrouped((value) => !value); resetListScroll() }}>
-              <Layers size={14} /> Groeperen
-            </button>
+            <ControlButton className="group-control-trigger" active={grouped} type="button" aria-pressed={grouped} onClick={() => { setGrouped((value) => !value); resetListScroll() }}>
+              <Layers size={14} className="control-button-icon" /> Groeperen
+            </ControlButton>
           </div>
           <div
             className="transactions-scroll"
