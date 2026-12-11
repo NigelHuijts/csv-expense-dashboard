@@ -197,7 +197,7 @@ export default function Dashboard({
           />
           <article className="panel provider-panel">
             <div className="section-heading">
-              <div><h2>Per aanbieder</h2><p>Waar je geld naartoe gaat</p></div>
+              <div><h2>Per aanbieder</h2><p>Uitgegeven, nettoresultaat en aandeel van totaalvolume</p></div>
               <span className="count-badge">{providers.length}</span>
             </div>
             {providers.length ? (
@@ -207,13 +207,25 @@ export default function Dashboard({
                   const volume = provider.deposits + provider.withdrawals
                   const totalVolume = totals.deposited + totals.withdrawn
                   const portion = totalVolume > 0 ? volume / totalVolume * 100 : 0
+                  const share = portion.toLocaleString('nl-NL', { maximumFractionDigits: 1 })
                   return (
                     <div className="provider-item" key={provider.provider}>
                       <div className="provider-line"><span className={`provider-mark ${colorClass}`}>{provider.provider.slice(0, 1).toUpperCase()}</span>
-                        <div className="provider-name"><strong>{provider.provider}</strong><small>{formatCurrency(provider.deposits)} uitgegeven</small></div>
-                        <strong className={provider.net >= 0 ? 'text-green' : 'text-red'}>{formatCurrency(provider.net)}</strong>
+                        <div className="provider-name"><strong>{provider.provider}</strong><small>Uitgegeven: {formatCurrency(provider.deposits)}</small></div>
+                        <div className="provider-net"><small>Netto resultaat</small><strong className={provider.net >= 0 ? 'text-green' : 'text-red'}>{formatCurrency(provider.net)}</strong></div>
                       </div>
-                      <div className="provider-progress"><span className={colorClass} style={{ width: `${Math.min(portion, 100)}%` }} /></div>
+                      <div className="provider-share">
+                        <span>Aandeel van totaalbedrag: {share}%</span>
+                        <div
+                          className="provider-progress"
+                          role="meter"
+                          aria-label={`${provider.provider}: aandeel in totaalvolume`}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={Math.min(portion, 100)}
+                          title={`${share}% van het totale transactievolume`}
+                        ><span className={colorClass} style={{ width: `${Math.min(portion, 100)}%` }} /></div>
+                      </div>
                     </div>
                   )
                 })}
