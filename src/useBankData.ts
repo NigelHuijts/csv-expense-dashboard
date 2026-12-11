@@ -9,6 +9,7 @@ import {
   readStoredData,
   STORAGE_KEY,
   suggestColumnMapping,
+  transactionGroupName,
   transactionKey,
 } from './domain/bankData'
 import { generateDemoTransactions } from './domain/demoData'
@@ -70,7 +71,8 @@ function isBackup(value: unknown): value is AppData {
     typeof transaction.amount === 'number' &&
     Number.isFinite(transaction.amount) &&
     typeof transaction.included === 'boolean' &&
-    typeof transaction.manualOverride === 'boolean',
+    typeof transaction.manualOverride === 'boolean' &&
+    (transaction.group === undefined || typeof transaction.group === 'string'),
   )
 }
 
@@ -194,6 +196,22 @@ export default function useBankData() {
     }))
   }
 
+  function setTransactionGroup(id: string, group: string) {
+    const normalizedGroup = group.trim()
+    setData((current) => {
+      const target = current.transactions.find((transaction) => transaction.id === id)
+      if (!target) return current
+      return {
+        ...current,
+        transactions: current.transactions.map((transaction) =>
+          transaction.description === target.description
+            ? { ...transaction, group: normalizedGroup || undefined }
+            : transaction,
+        ),
+      }
+    })
+  }
+
   function addKeyword(keyword: string) {
     if (!keyword || data.keywords.some((item) => item.toLocaleLowerCase('nl-NL') === keyword.toLocaleLowerCase('nl-NL'))) return
     setData((current) => {
@@ -258,6 +276,11 @@ export default function useBankData() {
         keywords: parsed.keywords.filter((keyword): keyword is string => typeof keyword === 'string'),
         budget: Math.max(0, parsed.budget),
       }
+      importedData.transactions = importedData.transactions.map((transaction) =>
+        transaction.manualOverride
+          ? transaction
+          : { ...transaction, included: automaticMatch(transaction.description, importedData.keywords) },
+      )
       if (importedData.transactions.length === 0) localStorage.setItem(SAMPLE_DISMISSED_KEY, 'true')
       setData(importedData)
       setError('')
@@ -304,6 +327,7 @@ export default function useBankData() {
       if (mappingRows) importRows(mappingRows, mapping)
     },
     toggleTransaction,
+    setTransactionGroup,
     addKeyword,
     removeKeyword,
     loadSampleData,

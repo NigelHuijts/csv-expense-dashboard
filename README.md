@@ -18,3 +18,7 @@ CSV-bestanden worden alleen in de browser verwerkt. Transacties, herkenningsrege
 CSV-upload ondersteunt komma- en puntkommascheiding, Nederlandse bedragen en automatische herkenning van gangbare bankkolommen. Voor onbekende kolommen verschijnt een mapper.
 
 Bij een nieuwe installatie genereert de app 1.000 fictieve voorbeeldtransacties in de browser. De meegeleverde test-CSV blijft lokaal en wordt niet in de app-bundle of Git opgenomen; je kunt die zelf via CSV-import verwerken.
+
+Als je alle herkenningstrefwoorden verwijdert, worden transacties standaard allemaal meegenomen, behalve transacties die je handmatig hebt uitgesloten.
+
+Trefwoordsuggesties komen lokaal uit transactieomschrijvingen. De transactielijst kan filteren op status, soort en bedrijf/dienst, sorteren op datum, bedrag of omschrijving, en groeperen op herkende aanbieder of eigen groepen. Eigen groepen worden lokaal opgeslagen en meegenomen in JSON-back-ups.

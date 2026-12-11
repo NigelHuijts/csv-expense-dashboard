@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight, ShieldCheck, Wallet } from 'lucide-react'
 import EmptyState from './EmptyState'
-import { formatCurrency, monthLabel } from '../domain/bankData'
+import { formatCurrency, monthLabel, transactionGroupName } from '../domain/bankData'
 import type { Transaction } from '../domain/types'
 
 const MonthlyChart = lazy(() => import('../MonthlyChart'))
@@ -44,8 +44,7 @@ export default function Dashboard({
   const providers = useMemo(() => {
     const grouped = new Map<string, { provider: string; deposits: number; withdrawals: number; net: number }>()
     for (const transaction of transactions) {
-      const normalizedDescription = transaction.description.toLocaleLowerCase('nl-NL')
-      const provider = keywords.find((keyword) => normalizedDescription.includes(keyword.toLocaleLowerCase('nl-NL'))) ?? 'Handmatig'
+      const provider = transactionGroupName(transaction, keywords)
       const current = grouped.get(provider) ?? { provider, deposits: 0, withdrawals: 0, net: 0 }
       if (transaction.amount < 0) current.deposits += Math.abs(transaction.amount)
       if (transaction.amount > 0) current.withdrawals += transaction.amount
@@ -128,7 +127,7 @@ export default function Dashboard({
               })}
             </div>
           ) : <div className="compact-empty">Aanbieders verschijnen zodra transacties zijn herkend.</div>}
-          <div className="provider-note"><ShieldCheck size={14} /> Herkend op basis van jouw trefwoorden</div>
+          <div className="provider-note"><ShieldCheck size={14} /> Trefwoorden en eigen groepen</div>
         </article>
       </section>
     </>

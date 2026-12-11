@@ -82,8 +82,10 @@ function App() {
         <section className="bottom-grid">
           <TransactionsPanel
             transactions={bank.data.transactions}
+            keywords={bank.data.keywords}
             includedCount={bank.matchedTransactions.length}
             onToggle={bank.toggleTransaction}
+            onGroupTransaction={bank.setTransactionGroup}
             onUpload={chooseCsv}
           />
           <SettingsPanel

@@ -5,6 +5,7 @@ export type Transaction = {
   amount: number
   included: boolean
   manualOverride: boolean
+  group?: string
 }
 
 export type AppData = {

@@ -48,10 +48,16 @@ export function readStoredData(): { data: AppData; error: string } {
         error: 'Opgeslagen gegevens zijn ongeldig. Importeer een back-up of wis de lokale gegevens.',
       }
     }
+    const keywords = parsed.keywords.filter((keyword): keyword is string => typeof keyword === 'string')
+    const transactions = parsed.transactions as Transaction[]
     return {
       data: {
-        transactions: parsed.transactions as Transaction[],
-        keywords: parsed.keywords.filter((keyword): keyword is string => typeof keyword === 'string'),
+        transactions: keywords.some((keyword) => keyword.trim())
+          ? transactions
+          : transactions.map((transaction) =>
+              transaction.manualOverride ? transaction : { ...transaction, included: true },
+            ),
+        keywords,
         budget: parsed.budget,
       },
       error: '',
@@ -144,8 +150,47 @@ export function transactionKey(transaction: Pick<Transaction, 'date' | 'amount' 
 }
 
 export function automaticMatch(description: string, keywords: string[]) {
+  const activeKeywords = keywords.filter((keyword) => keyword.trim())
+  if (activeKeywords.length === 0) return true
   const normalized = description.toLocaleLowerCase('nl-NL')
-  return keywords.some((keyword) => keyword.trim() && normalized.includes(keyword.trim().toLocaleLowerCase('nl-NL')))
+  return activeKeywords.some((keyword) => normalized.includes(keyword.trim().toLocaleLowerCase('nl-NL')))
+}
+
+const MERCHANT_TRAILING_WORDS = new Set([
+  'betaling',
+  'betalingen',
+  'storting',
+  'stortingen',
+  'uitbetaling',
+  'uitbetalingen',
+  'terugbetaling',
+  'terugbetalingen',
+  'online',
+  'ideal',
+  'pin',
+])
+
+export function transactionMerchantHint(description: string) {
+  const merchant = description.trim().split(/[|,;:]/, 1)[0].split(/\s+[-–—]\s+/, 1)[0]
+  const words = merchant.split(/\s+/).filter(Boolean)
+  while (words.length > 1 && MERCHANT_TRAILING_WORDS.has(words[words.length - 1].toLocaleLowerCase('nl-NL'))) {
+    words.pop()
+  }
+  const wordCount = words[1] === '&' || words[1] === '/' ? 3 : 2
+  return words.slice(0, wordCount).join(' ').trim() || 'Overig'
+}
+
+export function transactionGroupName(transaction: Transaction, keywords: string[]) {
+  const manualGroup = transaction.group?.trim()
+  if (manualGroup) return manualGroup
+  const description = transaction.description.trim()
+  const normalized = description.toLocaleLowerCase('nl-NL')
+  const keyword = keywords
+    .filter((item) => item.trim())
+    .sort((a, b) => b.trim().length - a.trim().length)
+    .find((item) => normalized.includes(item.trim().toLocaleLowerCase('nl-NL')))
+  if (keyword) return keyword.trim()
+  return transactionMerchantHint(description)
 }
 
 export function mapTransactions(
