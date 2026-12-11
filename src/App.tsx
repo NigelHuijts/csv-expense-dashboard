@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { AlertTriangle, Check, ShieldCheck, Upload, Wallet, X } from 'lucide-react'
 import CsvMappingDialog from './components/CsvMappingDialog'
+import ConfirmationDialog from './components/ConfirmationDialog'
 import Dashboard from './components/Dashboard'
 import PeriodFilter from './components/PeriodFilter'
 import SettingsPanel from './components/SettingsPanel'
@@ -19,16 +20,27 @@ import './components/SettingsPanel.css'
 import './components/KeywordsPanel.css'
 import './components/TestDataPicker.css'
 import './components/CsvMappingDialog.css'
+import './components/ConfirmationDialog.css'
 import './styles/responsive.css'
+
+type PendingConfirmation =
+  | { action: 'clear' }
+  | { action: 'load-demo' }
+  | { action: 'load-dataset'; datasetId: string }
 
 function App() {
   const bank = useBankData()
   const [dragging, setDragging] = useState(false)
+  const [pendingConfirmation, setPendingConfirmation] = useState<PendingConfirmation | null>(null)
   const [period, setPeriod] = useState<PeriodSelection>({ from: '', to: '', granularity: 'month' })
   const csvInput = useRef<HTMLInputElement>(null)
   const periodTransactions = useMemo(
     () => filterTransactionsByPeriod(bank.data.transactions, period),
     [bank.data.transactions, period],
+  )
+  const latestTransactionDate = useMemo(
+    () => bank.data.transactions.reduce((latest, transaction) => transaction.date > latest ? transaction.date : latest, ''),
+    [bank.data.transactions],
   )
   const includedPeriodTransactions = useMemo(
     () => periodTransactions.filter((transaction) => transaction.included),
@@ -58,17 +70,24 @@ function App() {
     if (csvInput.current) csvInput.current.value = ''
   }
 
-  function confirmSampleDataReplacement() {
-    if (bank.data.transactions.length === 0) return true
-    return window.confirm('De gekozen voorbeelddata vervangt alle huidige transacties. Doorgaan?')
-  }
-
   function loadDemoData() {
-    if (confirmSampleDataReplacement()) bank.loadSampleData()
+    if (bank.data.transactions.length === 0) bank.loadSampleData()
+    else setPendingConfirmation({ action: 'load-demo' })
   }
 
   function loadTestDataset(id: string) {
-    if (confirmSampleDataReplacement()) void bank.handleCsvText(loadTestCsv(id), true)
+    if (bank.data.transactions.length === 0) void bank.handleCsvText(loadTestCsv(id), true)
+    else setPendingConfirmation({ action: 'load-dataset', datasetId: id })
+  }
+
+  function confirmPendingAction() {
+    const action = pendingConfirmation
+    setPendingConfirmation(null)
+    if (!action) return
+
+    if (action.action === 'clear') bank.clearAll()
+    else if (action.action === 'load-demo') bank.loadSampleData()
+    else void bank.handleCsvText(loadTestCsv(action.datasetId), true)
   }
 
   return (
@@ -117,7 +136,7 @@ function App() {
           </div>
         )}
 
-        <PeriodFilter period={period} onChange={setPeriod} />
+        <PeriodFilter period={period} latestTransactionDate={latestTransactionDate} onChange={setPeriod} />
 
         <Dashboard
           transactions={includedPeriodTransactions}
@@ -146,7 +165,7 @@ function App() {
             data={bank.data}
             currentMonthDeposited={bank.currentMonthDeposited}
             onSaveBudget={bank.saveBudget}
-            onClear={bank.clearAll}
+            onClear={() => setPendingConfirmation({ action: 'clear' })}
           />
         </section>
 
@@ -165,6 +184,18 @@ function App() {
         onClose={bank.closeMapping}
         onImport={bank.importMappedRows}
       />}
+      {pendingConfirmation && (
+        <ConfirmationDialog
+          title={pendingConfirmation.action === 'clear' ? 'Sessiegegevens wissen?' : 'Huidige transacties vervangen?'}
+          message={pendingConfirmation.action === 'clear'
+            ? 'Dit wist alle transacties, trefwoorden en het maandbudget uit deze sessie. Dit kan niet ongedaan worden gemaakt.'
+            : 'De gekozen voorbeelddata vervangt alle huidige transacties. Je trefwoorden en maandbudget blijven behouden.'}
+          confirmLabel={pendingConfirmation.action === 'clear' ? 'Alles wissen' : 'Vervangen'}
+          destructive={pendingConfirmation.action === 'clear'}
+          onCancel={() => setPendingConfirmation(null)}
+          onConfirm={confirmPendingAction}
+        />
+      )}
     </div>
   )
 }

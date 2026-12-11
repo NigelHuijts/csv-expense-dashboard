@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   Bar,
   BarChart,
@@ -14,10 +15,12 @@ function formatCurrency(value: number) {
 }
 
 export default function PeriodChart({ data }: { data: PeriodBucket[] }) {
-  const tickInterval = Math.max(0, Math.ceil(data.length / 14) - 1)
+  const [chartWidth, setChartWidth] = useState(0)
+  const maxTicks = chartWidth > 0 && chartWidth < 440 ? 7 : 14
+  const tickInterval = Math.max(0, Math.ceil(data.length / maxTicks) - 1)
 
   return (
-    <ResponsiveContainer width="100%" height="100%">
+    <ResponsiveContainer width="100%" height="100%" onResize={(width) => setChartWidth(width)}>
       <BarChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 0 }} barGap={5}>
         <CartesianGrid stroke="#252b32" vertical={false} />
         <XAxis
@@ -26,7 +29,7 @@ export default function PeriodChart({ data }: { data: PeriodBucket[] }) {
           interval={tickInterval}
           axisLine={false}
           tickLine={false}
-          tick={{ fill: '#858e99', fontSize: 11 }}
+          tick={{ fill: '#858e99', fontSize: chartWidth > 0 && chartWidth < 440 ? 9 : 11 }}
           dy={10}
         />
         <YAxis axisLine={false} tickLine={false} tick={{ fill: '#858e99', fontSize: 11 }} tickFormatter={(value: number) => `€${value}`} width={50} />

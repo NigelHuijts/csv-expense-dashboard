@@ -1,8 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import ControlButton from './ControlButton'
+import OptionMenu, { type OptionMenuOption } from './OptionMenu'
 
 const WEEKDAYS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']
+const MONTHS = [
+  'januari',
+  'februari',
+  'maart',
+  'april',
+  'mei',
+  'juni',
+  'juli',
+  'augustus',
+  'september',
+  'oktober',
+  'november',
+  'december',
+]
+const monthOptions: OptionMenuOption<string>[] = MONTHS.map((month, index) => ({
+  value: String(index),
+  label: month.charAt(0).toLocaleUpperCase('nl-NL') + month.slice(1),
+}))
 
 function parseDate(value: string) {
   if (!value) return null
@@ -21,10 +40,6 @@ function startOfMonth(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), 1, 12)
 }
 
-function capitalize(value: string) {
-  return value.charAt(0).toLocaleUpperCase('nl-NL') + value.slice(1)
-}
-
 export default function DatePicker({
   label,
   value,
@@ -39,11 +54,25 @@ export default function DatePicker({
   onChange: (value: string) => void
 }) {
   const [open, setOpen] = useState(false)
+  const [openSelector, setOpenSelector] = useState<'month' | 'year' | null>(null)
   const [visibleMonth, setVisibleMonth] = useState(() => startOfMonth(parseDate(value) ?? new Date()))
   const pickerRef = useRef<HTMLDivElement>(null)
+  const pickerId = label.toLocaleLowerCase('nl-NL').replace(/\s+/g, '-')
   const selectedDate = parseDate(value)
   const todayValue = toDateValue(new Date())
-  const monthTitle = capitalize(new Intl.DateTimeFormat('nl-NL', { month: 'long', year: 'numeric' }).format(visibleMonth))
+  const currentYear = Number(todayValue.slice(0, 4))
+  const yearCandidates = [
+    currentYear - 30,
+    currentYear + 10,
+    visibleMonth.getFullYear(),
+    selectedDate?.getFullYear(),
+    min ? Number(min.slice(0, 4)) : undefined,
+    max ? Number(max.slice(0, 4)) : undefined,
+  ].filter((year): year is number => year !== undefined)
+  const firstYear = Math.min(...yearCandidates)
+  const lastYear = Math.max(...yearCandidates)
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index)
+  const yearOptions: OptionMenuOption<string>[] = years.map((year) => ({ value: String(year), label: String(year) }))
   const daysInMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0).getDate()
   const firstWeekday = (new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1).getDay() + 6) % 7
   const cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7
@@ -55,11 +84,17 @@ export default function DatePicker({
     if (!open) return
 
     function handlePointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !pickerRef.current?.contains(event.target)) setOpen(false)
+      if (event.target instanceof Node && !pickerRef.current?.contains(event.target)) {
+        setOpen(false)
+        setOpenSelector(null)
+      }
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') {
+        setOpen(false)
+        setOpenSelector(null)
+      }
     }
 
     document.addEventListener('pointerdown', handlePointerDown)
@@ -73,9 +108,11 @@ export default function DatePicker({
   function toggleCalendar() {
     if (open) {
       setOpen(false)
+      setOpenSelector(null)
       return
     }
     setVisibleMonth(startOfMonth(selectedDate ?? new Date()))
+    setOpenSelector(null)
     setOpen(true)
   }
 
@@ -101,13 +138,70 @@ export default function DatePicker({
               <button
                 type="button"
                 aria-label="Vorige maand"
-                onClick={() => setVisibleMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1, 12))}
+                onClick={() => {
+                  setOpenSelector(null)
+                  setVisibleMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1, 12))
+                }}
               ><ChevronLeft size={16} /></button>
-              <strong>{monthTitle}</strong>
+              <div className="calendar-header-title">
+                <div className="calendar-selector">
+                  <button
+                    className="calendar-value-trigger"
+                    type="button"
+                    aria-label={`${label} maand: ${monthOptions[visibleMonth.getMonth()].label}`}
+                    aria-haspopup="menu"
+                    aria-expanded={openSelector === 'month'}
+                    aria-controls={`${pickerId}-month-menu`}
+                    onClick={() => setOpenSelector((current) => current === 'month' ? null : 'month')}
+                  >{monthOptions[visibleMonth.getMonth()].label}<ChevronDown size={12} /></button>
+                  {openSelector === 'month' && (
+                    <OptionMenu
+                      id={`${pickerId}-month-menu`}
+                      label={`${label} maand`}
+                      options={monthOptions}
+                      value={String(visibleMonth.getMonth())}
+                      className="calendar-date-menu calendar-month-menu"
+                      scrollSelectedIntoView
+                      onSelect={(month) => {
+                        setVisibleMonth((date) => new Date(date.getFullYear(), Number(month), 1, 12))
+                        setOpenSelector(null)
+                      }}
+                    />
+                  )}
+                </div>
+                <div className="calendar-selector">
+                  <button
+                    className="calendar-value-trigger"
+                    type="button"
+                    aria-label={`${label} jaar: ${visibleMonth.getFullYear()}`}
+                    aria-haspopup="menu"
+                    aria-expanded={openSelector === 'year'}
+                    aria-controls={`${pickerId}-year-menu`}
+                    onClick={() => setOpenSelector((current) => current === 'year' ? null : 'year')}
+                  >{visibleMonth.getFullYear()}<ChevronDown size={12} /></button>
+                  {openSelector === 'year' && (
+                    <OptionMenu
+                      id={`${pickerId}-year-menu`}
+                      label={`${label} jaar`}
+                      options={yearOptions}
+                      value={String(visibleMonth.getFullYear())}
+                      className="calendar-date-menu calendar-year-menu"
+                      scrollSelectedIntoView
+                      onSelect={(year) => {
+                        setVisibleMonth((month) => new Date(Number(year), month.getMonth(), 1, 12))
+                        setOpenSelector(null)
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
               <button
                 type="button"
                 aria-label="Volgende maand"
-                onClick={() => setVisibleMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1, 12))}
+                onClick={() => {
+                  setOpenSelector(null)
+                  setVisibleMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1, 12))
+                }}
               ><ChevronRight size={16} /></button>
             </div>
             <div className="calendar-weekdays" aria-hidden="true">
@@ -146,6 +240,7 @@ export default function DatePicker({
                     onClick={() => {
                       onChange(dateValue)
                       setOpen(false)
+                      setOpenSelector(null)
                     }}
                   >
                     {day}
@@ -154,9 +249,19 @@ export default function DatePicker({
               })}
             </div>
             <div className="calendar-footer">
+              <button
+                type="button"
+                disabled={Boolean((min && todayValue < min) || (max && todayValue > max))}
+                onClick={() => {
+                  onChange(todayValue)
+                  setOpen(false)
+                  setOpenSelector(null)
+                }}
+              >Vandaag</button>
               <button type="button" disabled={!value} onClick={() => {
                 onChange('')
                 setOpen(false)
+                setOpenSelector(null)
               }}>Wissen</button>
             </div>
           </div>

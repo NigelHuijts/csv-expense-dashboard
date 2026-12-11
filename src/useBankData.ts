@@ -195,7 +195,6 @@ export default function useBankData() {
   }
 
   function clearAll() {
-    if (!window.confirm('Weet je zeker dat je alle transacties, trefwoorden en het budget wilt wissen?')) return
     const storageCleanupFailed = clearLegacyStorage()
     setData({ ...EMPTY_DATA })
     setError(storageCleanupFailed

@@ -13,15 +13,23 @@ const granularityOptions: { value: PeriodSelection['granularity']; label: string
 
 export default function PeriodFilter({
   period,
+  latestTransactionDate,
   onChange,
 }: {
   period: PeriodSelection
+  latestTransactionDate: string
   onChange: (period: PeriodSelection) => void
 }) {
   const invalidRange = Boolean(period.from && period.to && period.from > period.to)
   const [granularityOpen, setGranularityOpen] = useState(false)
+  const [todayValue] = useState(() => {
+    const today = new Date()
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+  })
   const granularityRef = useRef<HTMLDivElement>(null)
   const granularityTriggerRef = useRef<HTMLButtonElement>(null)
+  const maxAvailableDate = latestTransactionDate > todayValue ? latestTransactionDate : todayValue
+  const maxFromDate = period.to && period.to < maxAvailableDate ? period.to : maxAvailableDate
 
   useEffect(() => {
     if (!granularityOpen) return
@@ -69,13 +77,14 @@ export default function PeriodFilter({
         <DatePicker
           label="Vanaf"
           value={period.from}
-          max={period.to || undefined}
+          max={maxFromDate}
           onChange={(from) => onChange({ ...period, from })}
         />
         <DatePicker
           label="Tot en met"
           value={period.to}
           min={period.from || undefined}
+          max={maxAvailableDate}
           onChange={(to) => onChange({ ...period, to })}
         />
         <div className="period-select-field">

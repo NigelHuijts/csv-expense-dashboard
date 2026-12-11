@@ -110,6 +110,12 @@
     right: 0;
   }
 
+  .sample-data-picker .sample-data-menu,
+  .transaction-panel .filter-menu.filter-settings {
+    right: auto;
+    left: 0;
+  }
+
   .upload-actions {
     width: 100%;
   }
@@ -157,6 +163,18 @@
   .transactions-scroll {
     height: clamp(16rem, 55svh, 34rem);
     flex: 0 0 auto;
+    overscroll-behavior: auto;
+  }
+
+  .chart-panel {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .monthly-table {
+    flex: 0 0 auto;
+    overflow-y: visible;
+    overscroll-behavior: auto;
   }
 
   .transaction-controls {
@@ -195,11 +213,14 @@
 
   .provider-panel {
     flex: 0 0 auto;
+    overflow: visible;
   }
 
   .provider-list {
-    max-height: clamp(14rem, 50svh, 26rem);
+    max-height: none;
     flex: 0 0 auto;
+    overflow-y: visible;
+    overscroll-behavior: auto;
   }
 
   .page-footer {
