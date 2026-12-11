@@ -1,6 +1,6 @@
-# BankBalance
+# MijnBankBalans
 
-Een lokale, privacy-first React-app om stortingen en uitbetalingen bij Nederlandse bookmakers vanuit bankafschriften bij te houden.
+Een lokale, privacyvriendelijke app om inkomsten en uitgaven vanuit bankafschriften bij te houden. Een nieuwe sessie start zonder trefwoorden; je kiest zelf welke transacties je wilt herkennen.
 
 ## Starten
 
@@ -19,7 +19,7 @@ Bij het starten verwijdert deze versie de twee opslagsleutels van oudere versies
 
 CSV-upload ondersteunt komma- en puntkommascheiding, Nederlandse bedragen en automatische herkenning van gangbare bankkolommen. Voor onbekende kolommen verschijnt een mapper.
 
-Een nieuwe sessie start leeg. Met **Probeer voorbeelddata** laad je 1.000 fictieve transacties in het geheugen; de voorbeelddata bevat salarisinkomsten en een licht positief totaal. De meegeleverde test-CSV blijft lokaal en wordt niet in de app-bundle of Git opgenomen; je kunt die zelf via CSV-import verwerken.
+Een nieuwe sessie start leeg, zonder trefwoorden of maandlimiet. Met **Probeer voorbeelddata** laad je 1.000 fictieve transacties in het geheugen; de voorbeelddata bevat salarisinkomsten en een licht positief totaal. De meegeleverde test-CSV blijft lokaal en wordt niet in de app-bundle of Git opgenomen; je kunt die zelf via CSV-import verwerken.
 
 Als je alle herkenningstrefwoorden verwijdert, worden transacties standaard allemaal meegenomen, behalve transacties die je handmatig hebt uitgesloten.
 

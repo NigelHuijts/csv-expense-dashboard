@@ -24,9 +24,10 @@ export default function Dashboard({
   totals: Totals
   onUpload: () => void
 }) {
-  const [currentMonthTitle] = useState(() =>
-    new Intl.DateTimeFormat('nl-NL', { month: 'long', year: 'numeric' }).format(new Date()),
-  )
+  const [currentMonthTitle] = useState(() => {
+    const title = new Intl.DateTimeFormat('nl-NL', { month: 'long', year: 'numeric' }).format(new Date())
+    return title.charAt(0).toLocaleUpperCase('nl-NL') + title.slice(1)
+  })
 
   const monthlyData = useMemo(() => {
     const grouped = new Map<string, { month: string; deposits: number; withdrawals: number; net: number }>()
@@ -60,17 +61,14 @@ export default function Dashboard({
         <article className="panel kpi-card">
           <div className="kpi-top"><span>Totaal gestort</span><span className="kpi-icon kpi-red"><ArrowUpRight size={17} /></span></div>
           <strong>{formatCurrency(totals.deposited)}</strong>
-          <small>naar bookmakers</small>
         </article>
         <article className="panel kpi-card">
           <div className="kpi-top"><span>Totaal uitbetaald</span><span className="kpi-icon kpi-green"><ArrowDownLeft size={17} /></span></div>
           <strong>{formatCurrency(totals.withdrawn)}</strong>
-          <small>terug ontvangen</small>
         </article>
         <article className="panel kpi-card">
           <div className="kpi-top"><span>Netto resultaat</span><span className={`kpi-icon ${totals.net >= 0 ? 'kpi-green' : 'kpi-red'}`}><Wallet size={16} /></span></div>
           <strong className={totals.net >= 0 ? 'text-green' : 'text-red'}>{formatCurrency(totals.net)}</strong>
-          <small>uitbetaald min gestort</small>
         </article>
         <article className="panel kpi-card">
           <div className="kpi-top"><span>Deze maand</span><span className={`kpi-icon ${totals.currentMonthNet >= 0 ? 'kpi-green' : 'kpi-red'}`}><ArrowDownLeft size={17} /></span></div>

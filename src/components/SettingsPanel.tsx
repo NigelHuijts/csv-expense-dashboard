@@ -13,17 +13,17 @@ export default function SettingsPanel({
 }: {
   data: AppData
   currentMonthDeposited: number
-  onSaveBudget: (budget: number) => void
+  onSaveBudget: (budget: number | null) => void
   onAddKeyword: (keyword: string) => void
   onRemoveKeyword: (keyword: string) => void
   onClear: () => void
 }) {
-  const [budgetInput, setBudgetInput] = useState(String(data.budget))
+  const [budgetInput, setBudgetInput] = useState(data.budget === null ? '' : String(data.budget))
   const [budgetError, setBudgetError] = useState('')
   const [keywordInput, setKeywordInput] = useState('')
   const [keywordSuggestionsOpen, setKeywordSuggestionsOpen] = useState(false)
   const [activeSuggestion, setActiveSuggestion] = useState(-1)
-  const budgetExceeded = currentMonthDeposited > data.budget
+  const budgetExceeded = data.budget !== null && currentMonthDeposited > data.budget
   const keywordSuggestions = useMemo(() => {
     const candidates = new Map<string, { label: string; count: number }>()
     for (const transaction of data.transactions) {
@@ -55,7 +55,13 @@ export default function SettingsPanel({
 
   function submitBudget(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const budget = Number(budgetInput.replace(',', '.'))
+    const value = budgetInput.trim().replace(',', '.')
+    if (!value) {
+      setBudgetError('')
+      onSaveBudget(null)
+      return
+    }
+    const budget = Number(value)
     if (!Number.isFinite(budget) || budget < 0) {
       setBudgetError('Vul een geldig budget van € 0 of hoger in.')
       return
@@ -103,15 +109,15 @@ export default function SettingsPanel({
     <aside className="side-stack">
       <article className={`panel budget-panel ${budgetExceeded ? 'budget-warning' : ''}`}>
         <div className="section-heading">
-          <div><h2>Maandbudget</h2><p>Limiet voor stortingen</p></div>
-          <span className={`budget-status ${budgetExceeded ? 'status-warning' : ''}`}>{budgetExceeded ? <AlertTriangle size={14} /> : <Check size={14} />}</span>
+          <div><h2>Maandbudget</h2><p>Limiet voor uitgaven</p></div>
+          {data.budget !== null && <span className={`budget-status ${budgetExceeded ? 'status-warning' : ''}`}>{budgetExceeded ? <AlertTriangle size={14} /> : <Check size={14} />}</span>}
         </div>
-        <div className="budget-numbers"><strong>{formatCurrency(currentMonthDeposited)}</strong><span>van {formatCurrency(data.budget)}</span></div>
-        <div className="budget-track"><span className={budgetExceeded ? 'budget-fill fill-warning' : 'budget-fill'} style={{ width: `${data.budget > 0 ? Math.min(currentMonthDeposited / data.budget * 100, 100) : currentMonthDeposited > 0 ? 100 : 0}%` }} /></div>
-        <p className={`budget-caption ${budgetExceeded ? 'text-red' : ''}`}>{budgetExceeded ? 'Je maandbudget is overschreden.' : `${formatCurrency(Math.max(data.budget - currentMonthDeposited, 0))} beschikbaar deze maand`}</p>
+        <div className="budget-numbers"><strong>{formatCurrency(currentMonthDeposited)}</strong>{data.budget !== null && <span>van {formatCurrency(data.budget)}</span>}</div>
+        {data.budget !== null && <div className="budget-track"><span className={budgetExceeded ? 'budget-fill fill-warning' : 'budget-fill'} style={{ width: `${data.budget > 0 ? Math.min(currentMonthDeposited / data.budget * 100, 100) : currentMonthDeposited > 0 ? 100 : 0}%` }} /></div>}
+        <p className={`budget-caption ${budgetExceeded ? 'text-red' : ''}`}>{data.budget === null ? 'Stel een maandlimiet in om je uitgaven te volgen.' : budgetExceeded ? 'Je maandbudget is overschreden.' : `${formatCurrency(Math.max(data.budget - currentMonthDeposited, 0))} beschikbaar deze maand`}</p>
         <form className="budget-form" onSubmit={submitBudget}>
           <label htmlFor="budget-input">Maandlimiet</label>
-          <div className="budget-input-wrap"><span>€</span><input id="budget-input" value={budgetInput} onChange={(event) => setBudgetInput(event.target.value)} inputMode="decimal" /><button type="submit">Opslaan</button></div>
+          <div className="budget-input-wrap"><span>€</span><input id="budget-input" value={budgetInput} onChange={(event) => setBudgetInput(event.target.value)} inputMode="decimal" placeholder="Geen limiet" /><button type="submit">Opslaan</button></div>
           {budgetError && <p className="budget-caption text-red" role="alert">{budgetError}</p>}
         </form>
       </article>

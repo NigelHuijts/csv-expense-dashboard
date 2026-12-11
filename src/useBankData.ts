@@ -3,7 +3,6 @@ import Papa from 'papaparse'
 import {
   automaticMatch,
   canAutoMap,
-  DEFAULT_KEYWORDS,
   EMPTY_DATA,
   mapTransactions,
   suggestColumnMapping,
@@ -30,11 +29,7 @@ function clearLegacyStorage() {
 }
 
 export default function useBankData() {
-  const [data, setData] = useState<AppData>(() => ({
-    ...EMPTY_DATA,
-    transactions: [],
-    keywords: [...DEFAULT_KEYWORDS],
-  }))
+  const [data, setData] = useState<AppData>(() => ({ ...EMPTY_DATA }))
   const [error, setError] = useState(() =>
     clearLegacyStorage()
       ? 'Oude gegevens uit een eerdere versie konden niet volledig uit browseropslag worden verwijderd.'
@@ -203,17 +198,17 @@ export default function useBankData() {
   function clearAll() {
     if (!window.confirm('Weet je zeker dat je alle transacties, trefwoorden en het budget wilt wissen?')) return
     const storageCleanupFailed = clearLegacyStorage()
-    setData({ ...EMPTY_DATA, transactions: [], keywords: [] })
+    setData({ ...EMPTY_DATA })
     setError(storageCleanupFailed
       ? 'Sessiegegevens zijn gewist, maar oude gegevens uit een eerdere versie konden niet volledig uit browseropslag worden verwijderd.'
       : '')
     setNotice(storageCleanupFailed ? '' : 'Alle sessiegegevens zijn gewist.')
   }
 
-  function saveBudget(budget: number) {
+  function saveBudget(budget: number | null) {
     setData((current) => ({ ...current, budget }))
     setError('')
-    setNotice('Maandbudget opgeslagen.')
+    setNotice(budget === null ? 'Geen maandlimiet ingesteld.' : 'Maandbudget opgeslagen.')
   }
 
   return {

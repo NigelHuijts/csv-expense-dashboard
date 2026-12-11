@@ -11,7 +11,7 @@ export type Transaction = {
 export type AppData = {
   transactions: Transaction[]
   keywords: string[]
-  budget: number
+  budget: number | null
 }
 
 export type ColumnMapping = {

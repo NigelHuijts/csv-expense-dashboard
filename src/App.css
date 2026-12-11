@@ -45,40 +45,6 @@
   color: #bda0f4;
 }
 
-.top-nav {
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-  gap: 32px;
-  margin-left: 46px;
-}
-
-.top-nav a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  color: #8a929c;
-  font-size: 12px;
-  text-decoration: none;
-  transition: color .18s ease;
-}
-
-.top-nav a:hover,
-.top-nav .nav-active {
-  color: #e7e9ed;
-}
-
-.top-nav .nav-active::after {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  content: "";
-  background: #c0a1fb;
-  border-radius: 2px 2px 0 0;
-}
-
 .privacy-pill {
   display: inline-flex;
   align-items: center;
@@ -1726,15 +1692,6 @@ h1 span {
     padding: 0 16px;
   }
 
-  .top-nav {
-    gap: 15px;
-    margin-left: 5px;
-  }
-
-  .top-nav a {
-    font-size: 10px;
-  }
-
   .privacy-pill {
     width: 29px;
     height: 29px;
@@ -1839,14 +1796,6 @@ h1 span {
   .brand-icon {
     width: 28px;
     height: 28px;
-  }
-
-  .top-nav {
-    gap: 11px;
-  }
-
-  .top-nav a {
-    font-size: 9px;
   }
 
   .chart-legend {

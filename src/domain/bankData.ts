@@ -1,17 +1,6 @@
 import type { AppData, ColumnMapping, ParsedRow, Transaction } from './types'
 
-export const DEFAULT_KEYWORDS = [
-  'BetCity',
-  'Holland Casino',
-  'TOTO',
-  'Unibet',
-  "Jack's",
-  '711',
-  'Circus',
-  'LeoVegas',
-  'bet365',
-]
-export const EMPTY_DATA: AppData = { transactions: [], keywords: DEFAULT_KEYWORDS, budget: 250 }
+export const EMPTY_DATA: AppData = { transactions: [], keywords: [], budget: null }
 
 const DATE_ALIASES = ['datum', 'boekdatum', 'transactiedatum', 'date', 'valutadatum']
 const DESCRIPTION_ALIASES = [

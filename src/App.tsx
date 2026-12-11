@@ -38,15 +38,10 @@ function App() {
       }}
     >
       <header className="topbar">
-        <a className="brand" href="#overview" aria-label="BankBalance overzicht">
+        <a className="brand" href="#overview" aria-label="MijnBankBalans overzicht">
           <span className="brand-icon"><Wallet size={19} /></span>
-          <span>bank<span className="brand-accent">balance</span></span>
+          <span>Mijn<span className="brand-accent">BankBalans</span></span>
         </a>
-        <nav className="top-nav" aria-label="Hoofdnavigatie">
-          <a className="nav-active" href="#overview">Overzicht</a>
-          <a href="#transactions">Transacties</a>
-          <a href="#settings">Instellingen</a>
-        </nav>
         <div className="privacy-pill"><ShieldCheck size={15} /> <span>Alleen in geheugen</span></div>
       </header>
 
