@@ -190,6 +190,16 @@
 
   .dashboard-side-stack {
     gap: 10px;
+    max-height: none;
+  }
+
+  .provider-panel {
+    flex: 0 0 auto;
+  }
+
+  .provider-list {
+    max-height: clamp(14rem, 50svh, 26rem);
+    flex: 0 0 auto;
   }
 
   .page-footer {
